@@ -6,120 +6,243 @@
 <meta name="theme-color" content="#062542">
 <title>JSK ELEVATORS - Lift Technician</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--navy:#062542;--blue:#1769aa;--bg:#eef3f8;--line:#dbe4ee;--muted:#64748b;--green:#16834a;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#172b3a}header{background:var(--navy);color:white;padding:18px 14px;text-align:center;font-size:22px;font-weight:800;letter-spacing:1px}.container{width:min(720px,calc(100% - 24px));margin:18px auto;background:#fff;padding:18px;border-radius:14px;box-shadow:0 3px 14px #0b274014}.hidden{display:none!important}.title{font-size:20px;font-weight:800;border-bottom:2px solid var(--line);padding-bottom:10px;margin:0 0 14px;color:#20384d}.sub{color:var(--muted);font-size:13px;margin:-5px 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:12px;padding:17px 10px;text-align:center;background:#f8fafc;cursor:pointer;min-height:95px}.card:active{background:#eaf2fa}.ico{font-size:27px}.card h3{font-size:15px;margin:8px 0 0}.apt-card,.asset-card{border:1px solid var(--line);border-radius:11px;padding:13px;margin:10px 0;background:white}.apt-card{display:flex;justify-content:space-between;align-items:center;gap:10px}.apt-card strong{display:block}.muted{font-size:12px;color:var(--muted);margin-top:4px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:6px 0 12px;background:#fff}textarea{min-height:88px;resize:vertical}label{font-size:13px;font-weight:700;color:#334155}button{border:0;border-radius:8px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white}.success{background:var(--green);color:white}.secondary{background:#e8eef5;color:#18364f}.danger{background:#fff0ef;color:var(--red)}.full{width:100%}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.back{margin-bottom:12px}.message{padding:12px;border-radius:8px;margin:10px 0;display:none;white-space:pre-wrap}.error{background:#fff1f0;color:#a61b1b;border:1px solid #ffc9c4}.ok{background:#effaf2;color:#17663a;border:1px solid #b7e4c7}.small{font-size:12px;color:var(--muted)}.asset-link{display:inline-block;margin-top:8px;color:#075ca8;word-break:break-all}.asset-media{display:block;max-width:100%;max-height:240px;margin-top:10px;border-radius:8px}.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo-card{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;min-width:0}.photo-card img{width:100%;height:150px;object-fit:cover;border-radius:7px}.photo-card strong{display:block;font-size:13px;margin-top:7px;overflow-wrap:anywhere}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf2fa;color:#174b78;font-size:11px;font-weight:700}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.topline button{padding:9px 11px}.empty{text-align:center;color:#8291a2;padding:22px 8px}.file-note{font-size:12px;color:var(--muted);margin:-5px 0 12px}
-@media(max-width:420px){.container{padding:14px}.grid{gap:9px}.card{padding:14px 8px}}
+:root{
+--navy:#062542;--blue:#1769aa;--bg:#eef3f8;
+--line:#dbe4ee;--muted:#64748b;--green:#16834a;--red:#b42318
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#172b3a}
+header{background:var(--navy);color:white;padding:18px 14px;text-align:center;font-size:22px;font-weight:800;letter-spacing:1px}
+.container{width:min(720px,calc(100% - 24px));margin:18px auto;background:#fff;padding:18px;border-radius:14px;box-shadow:0 3px 14px #0b274014}
+.hidden{display:none!important}
+.title{font-size:20px;font-weight:800;border-bottom:2px solid var(--line);padding-bottom:10px;margin:0 0 14px;color:#20384d}
+.sub{color:var(--muted);font-size:13px;margin:-5px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:17px 10px;text-align:center;background:#f8fafc;cursor:pointer;min-height:95px}
+.card:active{background:#eaf2fa}
+.ico{font-size:27px}
+.card h3{font-size:15px;margin:8px 0 0}
+.apt-card,.asset-card{border:1px solid var(--line);border-radius:11px;padding:13px;margin:10px 0;background:white}
+.apt-card{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.apt-card strong{display:block}
+.muted{font-size:12px;color:var(--muted);margin-top:4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:6px 0 12px;background:#fff}
+textarea{min-height:88px;resize:vertical}
+label{font-size:13px;font-weight:700;color:#334155}
+button{border:0;border-radius:8px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white}
+.success{background:var(--green);color:white}
+.secondary{background:#e8eef5;color:#18364f}
+.danger{background:#fff0ef;color:var(--red)}
+.full{width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.back{margin-bottom:12px}
+.message{padding:12px;border-radius:8px;margin:10px 0;display:none;white-space:pre-wrap}
+.error{background:#fff1f0;color:#a61b1b;border:1px solid #ffc9c4}
+.ok{background:#effaf2;color:#17663a;border:1px solid #b7e4c7}
+.small{font-size:12px;color:var(--muted)}
+.asset-link{display:inline-block;margin-top:8px;color:#075ca8;word-break:break-all}
+.asset-media{display:block;max-width:100%;max-height:240px;margin-top:10px;border-radius:8px}
+.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.photo-card{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;min-width:0}
+.photo-card img{width:100%;height:150px;object-fit:cover;border-radius:7px}
+.photo-card strong{display:block;font-size:13px;margin-top:7px;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf2fa;color:#174b78;font-size:11px;font-weight:700}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.topline button{padding:9px 11px}
+.empty{text-align:center;color:#8291a2;padding:22px 8px}
+.file-note{font-size:12px;color:var(--muted);margin:-5px 0 12px}
+@media(max-width:420px){
+.container{padding:14px}
+.grid{gap:9px}
+.card{padding:14px 8px}
+}
 </style>
 </head>
+
 <body>
 <header>JSK ELEVATORS</header>
 
 <section id="login-screen" class="container">
-  <h2 class="title">Technician Login</h2>
-  <p class="sub">Sign in with your Supabase account.</p>
-  <div id="login-message" class="message error"></div>
-  <label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter your email">
-  <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
-  <button class="primary full" id="login-btn" onclick="login()">Sign In</button>
-  <button class="secondary full" style="margin-top:9px" onclick="signUp()">Create New Account</button>
-  <p class="small">If you already have a technician account, use Sign In. New accounts may require email confirmation.</p>
+<h2 class="title">Technician Login</h2>
+<p class="sub">Sign in with your Supabase account.</p>
+<div id="login-message" class="message error"></div>
+
+<label for="email">Email</label>
+<input id="email" type="email" autocomplete="username" placeholder="Enter your email">
+
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+
+<button class="primary full" id="login-btn" onclick="login()">Sign In</button>
+<button class="secondary full" style="margin-top:9px" onclick="signUp()">Create New Account</button>
+<p class="small">New accounts may require email confirmation.</p>
 </section>
 
 <section id="dashboard-screen" class="container hidden">
-  <div class="topline"><div><h2 class="title" style="border:0;margin:0;padding:0">Dashboard</h2><div class="small">Welcome, <strong id="user-email"></strong></div></div><button class="danger" onclick="logout()">Logout</button></div>
-  <div id="dashboard-message" class="message"></div>
-  <div class="grid">
-    <div class="card" onclick="openApartmentList('')"><div class="ico">🏢</div><h3>Apartments</h3></div>
-    <div class="card" onclick="openCategoryMedia('controls')"><div class="ico">🎛️</div><h3>Controllers</h3></div>
-    <div class="card" onclick="openCategoryMedia('manuals')"><div class="ico">📘</div><h3>Manuals</h3></div>
-    <div class="card" onclick="openCategoryMedia('motors')"><div class="ico">⚙️</div><h3>Motors</h3></div>
-  </div>
-  <h3 class="title" style="margin-top:22px">Add Apartment</h3>
-  <label for="new-apt-name">Apartment / Building Name</label><input id="new-apt-name" type="text" placeholder="Example: Green Park Apartments">
-  <button class="success full" onclick="addApartment()">+ Save Apartment</button>
-  <p class="small">All signed-in technicians can view the shared apartment list. Each apartment has its own Breakdown, Service, Gallery, Camera, Video, Map, Controls, Manuals and Motors records.</p>
+<div class="topline">
+<div>
+<h2 class="title" style="border:0;margin:0;padding:0">Dashboard</h2>
+<div class="small">Welcome, <strong id="user-email"></strong></div>
+</div>
+<button class="danger" onclick="logout()">Logout</button>
+</div>
+
+<div id="dashboard-message" class="message"></div>
+
+<div class="grid">
+<div class="card" onclick="openApartmentList('')"><div class="ico">🏢</div><h3>Apartments</h3></div>
+<div class="card" onclick="openCategoryMedia('controls')"><div class="ico">🎛️</div><h3>Controllers</h3></div>
+<div class="card" onclick="openCategoryMedia('manuals')"><div class="ico">📘</div><h3>Manuals</h3></div>
+<div class="card" onclick="openCategoryMedia('motors')"><div class="ico">⚙️</div><h3>Motors</h3></div>
+</div>
+
+<h3 class="title" style="margin-top:22px">Add Apartment</h3>
+<label for="new-apt-name">Apartment / Building Name</label>
+<input id="new-apt-name" type="text" placeholder="Example: Green Park Apartments">
+<button class="success full" onclick="addApartment()">+ Save Apartment</button>
+
+<p class="small">Apartment records are shared according to your Supabase access policies.</p>
 </section>
 
 <section id="category-screen" class="container hidden">
-  <button class="secondary back" onclick="showScreen('dashboard-screen')">← Dashboard</button>
-  <h2 class="title" id="category-heading">Photos</h2>
-  <div id="category-assets"><div class="empty">Loading photos...</div></div>
+<button class="secondary back" onclick="showScreen('dashboard-screen')">← Dashboard</button>
+<h2 class="title" id="category-heading">Photos</h2>
+<div id="category-assets"><div class="empty">Loading photos...</div></div>
 </section>
 
 <section id="apartment-list-screen" class="container hidden">
-  <div class="topline"><button class="secondary back" onclick="showScreen('dashboard-screen')">← Dashboard</button><span id="list-filter-label" class="pill">All Apartments</span></div>
-  <h2 class="title">Apartments</h2>
-  <input id="apartment-search" type="search" placeholder="Search apartment name..." oninput="filterApartmentList()">
-  <div id="apartment-list"></div>
+<div class="topline">
+<button class="secondary back" onclick="showScreen('dashboard-screen')">← Dashboard</button>
+<span id="list-filter-label" class="pill">All Apartments</span>
+</div>
+<h2 class="title">Apartments</h2>
+<input id="apartment-search" type="search" placeholder="Search apartment name or number..." oninput="filterApartmentList()">
+<div id="apartment-list"></div>
 </section>
 
 <section id="apartment-screen" class="container hidden">
-  <button class="secondary back" onclick="showScreen('apartment-list-screen')">← Apartments</button>
-  <h2 class="title" id="apartment-heading">Apartment</h2>
-  <p class="sub">All technicians can view this apartment and its shared service records.</p>
-  <div class="grid" id="module-grid"></div>
+<button class="secondary back" onclick="showScreen('apartment-list-screen')">← Apartments</button>
+<h2 class="title" id="apartment-heading">Apartment</h2>
+<p class="sub">Choose a module. Records are filtered by apartment.</p>
+<div class="grid" id="module-grid"></div>
 </section>
 
 <section id="module-screen" class="container hidden">
-  <button class="secondary back" onclick="showScreen('apartment-screen')">← Apartment</button>
-  <h2 class="title" id="module-heading">Module</h2>
-  <div id="module-message" class="message"></div>
-  <div id="module-assets"></div>
-  <h3 class="title" style="font-size:17px;margin-top:20px">Add New Record</h3>
-  <label for="asset-title">Title / Description</label><input id="asset-title" type="text" placeholder="Example: Main lift controller panel">
-  <label for="asset-details">Details / Notes</label><textarea id="asset-details" placeholder="Enter model number, issue, service details or notes..."></textarea>
-  <label for="asset-date">Date</label><input id="asset-date" type="date">
-  <label for="asset-file" id="asset-file-label">Photo / Video / Document (optional)</label><input id="asset-file" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx" capture="environment">
-  <p class="file-note">You can save a text record without attaching a file. Large video uploads may depend on your Supabase storage limits.</p>
-  <button class="success full" id="save-asset-btn" onclick="saveAsset()">Save Record</button>
+<button class="secondary back" onclick="showScreen('apartment-screen')">← Apartment</button>
+<h2 class="title" id="module-heading">Module</h2>
+<div id="module-message" class="message"></div>
+<div id="module-assets"></div>
+
+<div id="record-form">
+<h3 class="title" style="font-size:17px;margin-top:20px">Add New Record</h3>
+
+<label for="asset-title">Title / Description</label>
+<input id="asset-title" type="text" placeholder="Example: Main lift controller panel">
+
+<label for="asset-details">Details / Notes</label>
+<textarea id="asset-details" placeholder="Enter model number, issue, service details or notes..."></textarea>
+
+<label for="asset-date">Date</label>
+<input id="asset-date" type="date">
+
+<label for="asset-file" id="asset-file-label">Photo / Video / Document (optional)</label>
+<input id="asset-file" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx" capture="environment">
+
+<p class="file-note">You can save a text record without attaching a file. Large video uploads depend on Supabase storage limits.</p>
+<button class="success full" id="save-asset-btn" onclick="saveAsset()">Save Record</button>
+</div>
 </section>
 
 <script>
-const SUPABASE_URL = 'https://bszdhcodjwflhoqxjtqb.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_wKQWg06T6Qiuv7uN5VJ4Kg_vJtl0x7H';
-const STORAGE_BUCKET = 'breakdown-media';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const SUPABASE_URL='https://bszdhcodjwflhoqxjtqb.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_wKQWg06T6Qiuv7uN5VJ4Kg_vJtl0x7H';
+const STORAGE_BUCKET='breakdown-media';
 
-let currentUser = null;
-let apartments = [];
-let currentApartment = null;
-let currentModule = '';
-let apartmentFilter = '';
+const db=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
-const MODULES = [
-  {id:'breakdown',name:'Breakdown',icon:'🛠️'},
-  {id:'service',name:'Service',icon:'🧰'},
-  {id:'gallery',name:'Gallery',icon:'🖼️'},
-  {id:'camera',name:'Camera',icon:'📷'},
-  {id:'video',name:'Video',icon:'🎥'},
-  {id:'map',name:'Map',icon:'📍'},
-  {id:'controls',name:'Controllers',icon:'🎛️'},
-  {id:'manuals',name:'Manuals',icon:'📘'},
-  {id:'motors',name:'Motors',icon:'⚙️'}
+let currentUser=null;
+let apartments=[];
+let currentApartment=null;
+let currentModule='';
+let apartmentFilter='';
+
+const MODULES=[
+{id:'breakdown',name:'Breakdown',icon:'🛠️'},
+{id:'service',name:'Service',icon:'🧰'},
+{id:'gallery',name:'Gallery',icon:'🖼️'},
+{id:'camera',name:'Camera',icon:'📷'},
+{id:'video',name:'Video',icon:'🎥'},
+{id:'map',name:'Map',icon:'📍'},
+{id:'controls',name:'Controllers',icon:'🎛️'},
+{id:'manuals',name:'Manuals',icon:'📘'},
+{id:'motors',name:'Motors',icon:'⚙️'},
+{id:'records',name:'Records',icon:'📋'}
 ];
 
 function el(id){return document.getElementById(id)}
-function showScreen(id){['login-screen','dashboard-screen','category-screen','apartment-list-screen','apartment-screen','module-screen'].forEach(x=>el(x).classList.add('hidden'));el(id).classList.remove('hidden');window.scrollTo(0,0)}
-function showMessage(id,msg,type='error'){const box=el(id);box.textContent=msg;box.className='message '+(type==='ok'?'ok':'error');box.style.display='block'}
-function hideMessage(id){const box=el(id);box.style.display='none';box.textContent=''}
-function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function safeDate(value){if(!value)return '';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?'':d.toLocaleDateString()}
+
+function showScreen(id){
+  ['login-screen','dashboard-screen','category-screen',
+   'apartment-list-screen','apartment-screen','module-screen']
+  .forEach(x=>el(x).classList.add('hidden'));
+
+  el(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+function showMessage(id,msg,type='error'){
+  const box=el(id);
+  box.textContent=msg;
+  box.className='message '+(type==='ok'?'ok':'error');
+  box.style.display='block';
+}
+
+function hideMessage(id){
+  const box=el(id);
+  box.style.display='none';
+  box.textContent='';
+}
+
+function escapeHTML(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function safeDate(value){
+  if(!value)return '';
+  const d=new Date(value+'T00:00:00');
+  return Number.isNaN(d.getTime())?'':d.toLocaleDateString();
+}
 
 async function login(){
   hideMessage('login-message');
+
   const email=el('email').value.trim();
   const password=el('password').value;
-  if(!email||!password){showMessage('login-message','Please enter both email and password.');return}
+
+  if(!email||!password){
+    showMessage('login-message','Please enter both email and password.');
+    return;
+  }
+
   el('login-btn').disabled=true;
   el('login-btn').textContent='Signing in...';
+
   try{
     const {data,error}=await db.auth.signInWithPassword({email,password});
     if(error)throw error;
     currentUser=data.user;
     await afterLogin();
   }catch(err){
-    showMessage('login-message','Login failed: '+(err.message||'Please check your email and password.'));
+    showMessage('login-message','Login failed: '+(err.message||'Check credentials.'));
   }finally{
     el('login-btn').disabled=false;
     el('login-btn').textContent='Sign In';
@@ -128,18 +251,30 @@ async function login(){
 
 async function signUp(){
   hideMessage('login-message');
+
   const email=el('email').value.trim();
   const password=el('password').value;
-  if(!email||!password){showMessage('login-message','Enter email and password first.');return}
-  if(password.length<6){showMessage('login-message','Password must contain at least 6 characters.');return}
+
+  if(!email||!password){
+    showMessage('login-message','Enter email and password first.');
+    return;
+  }
+
+  if(password.length<6){
+    showMessage('login-message','Password must contain at least 6 characters.');
+    return;
+  }
+
   try{
     const {data,error}=await db.auth.signUp({email,password});
     if(error)throw error;
+
     if(data.session){
       currentUser=data.user;
       await afterLogin();
     }else{
-      showMessage('login-message','Account request created. Check your email for confirmation, then sign in.','ok');
+      showMessage('login-message',
+        'Account created. Check your email for confirmation, then sign in.','ok');
     }
   }catch(err){
     showMessage('login-message','Sign up failed: '+err.message);
@@ -176,26 +311,48 @@ async function restoreSession(){
 
 async function loadApartments(){
   if(!currentUser)return;
+
   try{
     const {data,error}=await db.from('apartments')
       .select('id,name,location,technician,created_at,latitude,longitude')
       .order('name',{ascending:true});
+
     if(error)throw error;
+
     apartments=data||[];
     renderApartmentList();
   }catch(err){
-    showMessage('dashboard-message','Could not load apartments: '+err.message+'\nCheck the apartments table columns and its Row Level Security policy.');
+    showMessage('dashboard-message',
+      'Could not load apartments: '+err.message+
+      '\nCheck apartments columns and RLS policies.');
   }
 }
 
 async function addApartment(){
   const name=el('new-apt-name').value.trim();
-  if(!name){showMessage('dashboard-message','Please enter an apartment name.');return}
-  const exists=apartments.some(a=>String(a.name).toLowerCase()===name.toLowerCase());
-  if(exists){showMessage('dashboard-message','This apartment is already in your list.');return}
+
+  if(!name){
+    showMessage('dashboard-message','Please enter an apartment name.');
+    return;
+  }
+
+  const exists=apartments.some(a=>
+    String(a.name).toLowerCase()===name.toLowerCase()
+  );
+
+  if(exists){
+    showMessage('dashboard-message','This apartment already exists.');
+    return;
+  }
+
   try{
-    const {error}=await db.from('apartments').insert([{technician:currentUser.email,name}]);
+    const {error}=await db.from('apartments').insert([{
+      technician:currentUser.email,
+      name
+    }]);
+
     if(error)throw error;
+
     el('new-apt-name').value='';
     hideMessage('dashboard-message');
     await loadApartments();
@@ -214,21 +371,29 @@ function openApartmentList(filter){
 }
 
 async function openCategoryMedia(category){
-  const names={controls:'Controllers Photos',manuals:'Manuals Photos',motors:'Motors Photos'};
+  const names={
+    controls:'Controllers Photos',
+    manuals:'Manuals Photos',
+    motors:'Motors Photos'
+  };
+
   el('category-heading').textContent=names[category]||'Photos';
   el('category-assets').innerHTML='<div class="empty">Loading photos...</div>';
   showScreen('category-screen');
+
   try{
     const {data,error}=await db.from('apartment_assets')
       .select('id,apartment_name,category,title,media_urls,created_at')
       .eq('category',category)
       .order('created_at',{ascending:false});
+
     if(error)throw error;
     renderGlobalCategoryPhotos(data||[],category);
   }catch(err){
     el('category-assets').innerHTML='';
-    showMessage('dashboard-message','Could not load '+(names[category]||'photos')+': '+err.message);
     showScreen('dashboard-screen');
+    showMessage('dashboard-message',
+      'Could not load '+(names[category]||'photos')+': '+err.message);
   }
 }
 
@@ -239,16 +404,26 @@ function isImageUrl(value){
 function renderGlobalCategoryPhotos(rows,category){
   const box=el('category-assets');
   const photos=[];
+
   rows.forEach(r=>(Array.isArray(r.media_urls)?r.media_urls:[]).forEach(url=>{
     if(String(url).startsWith('https://')&&isImageUrl(url)){
-      photos.push({url,title:r.title||'Photo',apartment:r.apartment_name||'',created:r.created_at});
+      photos.push({
+        url,
+        title:r.title||'Photo',
+        apartment:r.apartment_name||'',
+        created:r.created_at
+      });
     }
   }));
+
   if(!photos.length){
-    const label=category==='controls'?'Controllers':category==='manuals'?'Manuals':'Motors';
+    const label=category==='controls'?'Controllers':
+      category==='manuals'?'Manuals':'Motors';
+
     box.innerHTML='<div class="empty">No photos saved yet. Open an apartment, choose '+label+' and upload a photo.</div>';
     return;
   }
+
   box.innerHTML='<div class="photo-grid">'+photos.map(p=>
     `<article class="photo-card">
       <a href="${escapeHTML(p.url)}" target="_blank" rel="noopener">
@@ -256,7 +431,7 @@ function renderGlobalCategoryPhotos(rows,category){
       </a>
       <strong>${escapeHTML(p.title)}</strong>
       <div class="muted">${escapeHTML(p.apartment)}</div>
-      <div class="muted">${escapeHTML(new Date(p.created).toLocaleDateString())}</div>
+      <div class="muted">${p.created?escapeHTML(new Date(p.created).toLocaleDateString()):''}</div>
     </article>`
   ).join('')+'</div>';
 }
@@ -264,44 +439,65 @@ function renderGlobalCategoryPhotos(rows,category){
 function renderApartmentList(){
   const list=el('apartment-list');
   if(!list)return;
+
   const query=(el('apartment-search')?.value||'').trim().toLowerCase();
+
   const rows=apartments
     .filter(a=>String(a.name||'').toLowerCase().includes(query))
-    .sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{numeric:true,sensitivity:'base'}));
+    .sort((a,b)=>String(a.name||'').localeCompare(
+      String(b.name||''),undefined,{numeric:true,sensitivity:'base'}));
+
   if(!rows.length){
-    list.innerHTML='<div class="empty">No apartments found. Add an apartment from the Dashboard.</div>';
+    list.innerHTML='<div class="empty">No apartments found. Add one from Dashboard.</div>';
     return;
   }
+
   list.innerHTML=rows.map((a,index)=>
     `<div class="apt-card">
-      <div><strong><span class="pill">${index+1}</span> ${escapeHTML(a.name)}</strong>
-      <div class="muted">Open apartment modules</div></div>
-      <button class="primary" onclick="openApartment('${a.id}')">Open →</button>
+      <div>
+        <strong><span class="pill">${index+1}</span> ${escapeHTML(a.name)}</strong>
+        <div class="muted">Open apartment modules</div>
+      </div>
+      <button class="primary" onclick="openApartment('${escapeHTML(a.id)}')">Open →</button>
     </div>`
   ).join('');
 }
 
-function filterApartmentList(){renderApartmentList()}
+function filterApartmentList(){
+  renderApartmentList();
+}
 
 function openApartment(id){
   const apt=apartments.find(a=>String(a.id)===String(id));
   if(!apt)return;
+
   currentApartment=apt;
   el('apartment-heading').textContent=apt.name;
+
   el('module-grid').innerHTML=MODULES.map(m=>
     `<div class="card" onclick="openModule('${m.id}')">
-      <div class="ico">${m.icon}</div><h3>${m.name}</h3>
+      <div class="ico">${m.icon}</div>
+      <h3>${m.name}</h3>
     </div>`
   ).join('');
+
   showScreen('apartment-screen');
+
   if(apartmentFilter)openModule(apartmentFilter);
 }
 
 function openModule(module){
-  if(module==='map'){openApartmentMap();return}
+  if(module==='map'){
+    openApartmentMap();
+    return;
+  }
+
   currentModule=module;
+
   const item=MODULES.find(m=>m.id===module);
-  el('module-heading').textContent=currentApartment.name+' — '+(item?item.name:module);
+  el('module-heading').textContent=
+    currentApartment.name+' — '+(item?item.name:module);
+
   el('asset-title').value='';
   el('asset-details').value='';
   el('asset-file').value='';
@@ -320,7 +516,7 @@ function openModule(module){
     label.textContent='Record / Select Video';
   }else if(module==='gallery'){
     file.accept='image/*,video/*';
-    file.setAttribute('capture','environment');
+    file.removeAttribute('capture');
     label.textContent='Add Photo or Video to Gallery';
   }else if(['controls','manuals','motors'].includes(module)){
     file.accept='image/*';
@@ -332,6 +528,9 @@ function openModule(module){
     label.textContent='Photo / Video / Document (optional)';
   }
 
+  // Records page is view-only. Breakdown and Service pages create entries.
+  el('record-form').classList.toggle('hidden',module==='records');
+
   hideMessage('module-message');
   showScreen('module-screen');
   loadModuleAssets();
@@ -339,31 +538,45 @@ function openModule(module){
 
 function openApartmentMap(){
   if(!currentApartment)return;
+
   const a=currentApartment;
-  const target=(a.latitude!=null&&a.longitude!=null)?`${a.latitude},${a.longitude}`:(a.location||a.name);
+  const target=(a.latitude!=null&&a.longitude!=null)
+    ?`${a.latitude},${a.longitude}`
+    :(a.location||a.name);
+
   if(!target){
     showMessage('dashboard-message','ఈ Apartment‌కు Location లేదు.');
     return;
   }
-  window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(target),'_blank','noopener');
+
+  window.open(
+    'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(target),
+    '_blank'
+  );
 }
 
 async function loadModuleAssets(){
   if(!currentUser||!currentApartment)return;
+
   el('module-assets').innerHTML='<div class="empty">Loading records...</div>';
+
   try{
     let query=db.from('apartment_assets')
       .select('id,technician,apartment_name,category,title,notes,media_urls,created_at')
       .eq('apartment_name',currentApartment.name);
 
-    if(currentModule==='gallery'){
-      query=query.in('category',['gallery','camera','video','controls','manuals','motors']);
+    if(currentModule==='records'){
+      query=query.in('category',['breakdown','service']);
+    }else if(currentModule==='gallery'){
+      query=query.in('category',
+        ['gallery','camera','video','controls','manuals','motors']);
     }else{
       query=query.eq('category',currentModule);
     }
 
     const {data,error}=await query.order('created_at',{ascending:false});
     if(error)throw error;
+
     renderModuleAssets(data||[]);
   }catch(err){
     el('module-assets').innerHTML='';
@@ -373,14 +586,24 @@ async function loadModuleAssets(){
 
 function renderModuleAssets(rows){
   const box=el('module-assets');
+
   if(!rows.length){
-    box.innerHTML='<div class="empty">No records in this section yet.</div>';
+    box.innerHTML=currentModule==='records'
+      ?'<div class="empty">No Breakdown or Service records saved for this apartment yet.</div>'
+      :'<div class="empty">No records in this section yet.</div>';
     return;
   }
 
   box.innerHTML=rows.map(r=>{
     const title=escapeHTML(r.title||'Untitled record');
-    const details=escapeHTML(r.notes||'');
+    const notes=String(r.notes||'');
+
+    // The selected date is saved in notes as "Record date: YYYY-MM-DD".
+    const dateMatch=notes.match(/Record date:\s*(\d{4}-\d{2}-\d{2})/);
+    const recordDate=dateMatch?dateMatch[1]:(r.created_at||'');
+    const details=notes.replace(/\n?Record date:\s*\d{4}-\d{2}-\d{2}/,'').trim();
+
+    const technician=escapeHTML(r.technician||'Unknown technician');
     const urls=Array.isArray(r.media_urls)?r.media_urls:[];
 
     const links=urls.map(url=>{
@@ -401,6 +624,8 @@ function renderModuleAssets(rows){
     }).join('');
 
     const categoryName=({
+      breakdown:'BREAKDOWN',
+      service:'SERVICE',
       controls:'CONTROLLERS',
       manuals:'MANUALS',
       motors:'MOTORS',
@@ -410,12 +635,15 @@ function renderModuleAssets(rows){
     })[r.category]||String(r.category||currentModule).toUpperCase();
 
     return `<article class="asset-card">
-      <div class="row" style="justify-content:space-between">
-        <strong>${title}</strong><span class="pill">${escapeHTML(categoryName)}</span>
+      <div class="row">
+        <strong>${title}</strong>
+        <span class="pill">${escapeHTML(categoryName)}</span>
       </div>
-      ${details?`<p>${details.replace(/\n/g,'<br>')}</p>`:''}
+      <div class="muted">Technician: ${technician}</div>
+      <div class="muted">Record date: ${escapeHTML(recordDate)}</div>
+      ${details?`<p>${escapeHTML(details).replace(/\n/g,'<br>')}</p>`:''}
       ${links}
-      <div class="muted">Saved: ${escapeHTML(new Date(r.created_at).toLocaleString())}</div>
+      <div class="muted">Saved: ${r.created_at?escapeHTML(new Date(r.created_at).toLocaleString()):''}</div>
     </article>`;
   }).join('');
 }
@@ -423,6 +651,11 @@ function renderModuleAssets(rows){
 async function saveAsset(){
   if(!currentUser||!currentApartment){
     showMessage('module-message','Please sign in and open an apartment first.');
+    return;
+  }
+
+  if(currentModule==='records'){
+    showMessage('module-message','Records is view-only. Add entries from Breakdown or Service.');
     return;
   }
 
@@ -488,8 +721,11 @@ async function saveAsset(){
     el('asset-title').value='';
     el('asset-details').value='';
     el('asset-file').value='';
+
     hideMessage('module-message');
-    showMessage('module-message','Saved successfully for '+currentApartment.name+'.','ok');
+    showMessage('module-message',
+      'Saved successfully for '+currentApartment.name+'.','ok');
+
     await loadModuleAssets();
 
   }catch(err){
