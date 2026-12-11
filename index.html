@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,356 +6,534 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#062542">
 <title>JSK ELEVATORS - Lift Technician</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--navy:#062542;--blue:#1769aa;--bg:#eef3f8;--line:#dbe4ee;--muted:#64748b;--green:#16834a;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#172b3a}
-header{background:var(--navy);color:#fff;padding:18px 14px;text-align:center;font-size:22px;font-weight:800;letter-spacing:1px}
-.container{width:min(720px,calc(100% - 24px));margin:18px auto;background:#fff;padding:18px;border-radius:14px;box-shadow:0 3px 14px #0b274014}
-.hidden{display:none!important}.title{font-size:20px;font-weight:800;border-bottom:2px solid var(--line);padding-bottom:10px;margin:0 0 14px;color:#20384d}
-.sub{color:var(--muted);font-size:13px;margin:-5px 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{border:1px solid var(--line);border-radius:12px;padding:17px 10px;text-align:center;background:#f8fafc;cursor:pointer;min-height:95px}
-.card:active{background:#eaf2fa}.ico{font-size:27px}.card h3{font-size:15px;margin:8px 0 0}
-.apt-card,.asset-card{border:1px solid var(--line);border-radius:11px;padding:13px;margin:10px 0;background:#fff}
-.apt-card{display:flex;justify-content:space-between;align-items:center;gap:10px}.apt-card strong{display:block}
-.muted{font-size:12px;color:var(--muted);margin-top:4px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:6px 0 12px;background:#fff}
-textarea{min-height:88px;resize:vertical}label{font-size:13px;font-weight:700;color:#334155}
-button{border:0;border-radius:8px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer}
-.primary{background:var(--blue);color:#fff}.success{background:var(--green);color:#fff}.secondary{background:#e8eef5;color:#18364f}.danger{background:#fff0ef;color:var(--red)}
-.full{width:100%}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}.back{margin-bottom:12px}.message{padding:12px;border-radius:8px;margin:10px 0;display:none;white-space:pre-wrap}
-.error{background:#fff1f0;color:#a61b1b;border:1px solid #ffc9c4}.ok{background:#effaf2;color:#17663a;border:1px solid #b7e4c7}
-.small{font-size:12px;color:var(--muted)}.asset-link{display:inline-block;margin-top:8px;color:#075ca8;word-break:break-all}
-.asset-media{display:block;max-width:100%;max-height:260px;margin-top:10px;border-radius:8px}
-.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo-card{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;min-width:0}
-.photo-card img,.photo-card video{width:100%;height:170px;object-fit:cover;border-radius:7px}.photo-card strong{display:block;font-size:13px;margin-top:7px;overflow-wrap:anywhere}
-.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf2fa;color:#174b78;font-size:11px;font-weight:700}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.topline button{padding:9px 11px}
-.empty{text-align:center;color:#8291a2;padding:22px 8px}.file-note{font-size:12px;color:var(--muted);margin:-5px 0 12px}
-@media(max-width:420px){.container{padding:14px}.grid{gap:9px}.card{padding:14px 8px}}
+:root{
+--bg:#eef3f8;
+--primary:#062542;
+--blue:#1267d5;
+--card:#fff;
+--text:#182b40;
+--muted:#718096;
+--border:#dce5ee;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,Helvetica,sans-serif;
+}
+header{
+background:var(--primary);color:white;padding:18px;
+display:flex;justify-content:space-between;align-items:center;
+position:sticky;top:0;z-index:5;
+}
+header h2{margin:0;font-size:19px}
+.container{max-width:850px;margin:auto;padding:15px}
+.card{
+background:var(--card);padding:17px;border-radius:14px;
+margin-bottom:14px;box-shadow:0 3px 12px #00000008;
+}
+input,textarea,select,button{
+width:100%;padding:13px;margin:6px 0;
+border:1px solid var(--border);border-radius:9px;
+font-size:15px;background:white;
+}
+button{
+background:var(--blue);color:white;border:0;
+font-weight:bold;cursor:pointer;
+}
+button.secondary{background:#e8eef5;color:var(--primary)}
+button.danger{background:#c62828}
+.grid{
+display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+}
+.tile{
+background:white;border-radius:13px;padding:18px 10px;
+text-align:center;font-weight:bold;box-shadow:0 2px 8px #00000008;
+cursor:pointer;border:1px solid var(--border);
+}
+.tile span{display:block;font-size:28px;margin-bottom:9px}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.item{
+background:white;padding:14px;border-radius:12px;
+margin:10px 0;border:1px solid var(--border);
+}
+.item h3{margin:0 0 8px}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+video,img{max-width:100%;border-radius:10px}
+small{color:var(--muted)}
 </style>
 </head>
+
 <body>
-<header>JSK ELEVATORS</header>
 
-<section id="login-screen" class="container">
-<h2 class="title">Technician Login</h2><p class="sub">Sign in with your Supabase account.</p>
-<div id="login-message" class="message error"></div>
-<label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter your email">
-<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
-<button class="primary full" id="login-btn" onclick="login()">Sign In</button>
-<button class="secondary full" style="margin-top:9px" onclick="signUp()">Create New Account</button>
-<p class="small">New accounts may require email confirmation.</p>
+<header>
+<h2>🏢 JSK ELEVATORS</h2>
+<button style="width:auto;padding:9px 14px" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+<!-- AUTH -->
+<section id="auth">
+<div class="card">
+<h2>Technician Login</h2>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="signup()">Create Technician Account</button>
+<p id="authMsg"></p>
+</div>
 </section>
 
-<section id="dashboard-screen" class="container hidden">
-<div class="topline"><div><h2 class="title" style="border:0;margin:0;padding:0">Dashboard</h2><div class="small">Welcome, <strong id="user-email"></strong></div></div><button class="danger" onclick="logout()">Logout</button></div>
-<div id="dashboard-message" class="message"></div>
+<!-- DASHBOARD -->
+<section id="dashboard" class="hidden">
+<div class="card">
+<h3 id="welcome">Welcome Technician</h3>
+<p class="muted">JSK Elevators Technician Portal</p>
+</div>
+
 <div class="grid">
-<div class="card" onclick="openApartmentList('')"><div class="ico">🏢</div><h3>Apartments</h3></div>
-<div class="card" onclick="openCategoryMedia('controls')"><div class="ico">🎛️</div><h3>Controllers</h3></div>
-<div class="card" onclick="openCategoryMedia('manuals')"><div class="ico">📘</div><h3>Manuals</h3></div>
-<div class="card" onclick="openCategoryMedia('motors')"><div class="ico">⚙️</div><h3>Motors</h3></div>
+<div class="tile" onclick="showPage('apartments')">
+<span>🏢</span>Apartments
 </div>
-<div style="margin-top:22px">
-<h2 class="title" id="apt-form-heading">Add Apartment</h2>
-<p class="sub">Fields marked * are required. You can edit an apartment later.</p>
-<label>Apartment / Building Name *</label><input id="apt-name" placeholder="Example: Green Park Apartments">
-<label>Apartment / Building Number</label><input id="apt-number" placeholder="Building / Flat number">
-<label>Address</label><textarea id="apt-address" placeholder="Full address"></textarea>
-<label>Location / Area</label><input id="apt-location" placeholder="Area, city">
-<label>Contact Number</label><input id="apt-contact" type="tel" placeholder="Customer / building contact">
-<label>Technician Name</label><input id="apt-technician-name" placeholder="Technician name">
-<div class="row"><button class="secondary" onclick="getApartmentGPS()">📍 Get GPS Location</button><button class="secondary" onclick="clearApartmentForm()">Clear Form</button></div>
-<div class="small" id="apt-gps-status">GPS coordinates optional.</div>
-<input id="apt-latitude" type="hidden"><input id="apt-longitude" type="hidden">
-<button class="success full" id="apt-save-btn" onclick="saveApartment()">+ Save Apartment</button>
-<button class="secondary full hidden" id="apt-cancel-edit" style="margin-top:8px" onclick="cancelApartmentEdit()">Cancel Edit</button>
+<div class="tile" onclick="showPage('addApartment')">
+<span>➕</span>Add Apartment
 </div>
-<p class="small">Apartment data visibility is controlled by Supabase table permissions (RLS).</p>
+<div class="tile" onclick="globalRecords()">
+<span>📋</span>Records
+</div>
+<div class="tile" onclick="categoryPage('video')">
+<span>🎬</span>Videos
+</div>
+<div class="tile" onclick="categoryPage('controls')">
+<span>🎛️</span>Controls
+</div>
+<div class="tile" onclick="categoryPage('manuals')">
+<span>📘</span>Manuals
+</div>
+<div class="tile" onclick="categoryPage('motors')">
+<span>⚙️</span>Motors
+</div>
+<div class="tile" onclick="updatesPage()">
+<span>🔔</span>Updates
+</div>
+</div>
+
+<div class="card hidden" id="adminCard">
+<h3>👑 Admin Dashboard</h3>
+<button onclick="adminPage()">View Activity</button>
+</div>
 </section>
 
-<section id="category-screen" class="container hidden"><button class="secondary back" onclick="showScreen('dashboard-screen')">← Dashboard</button>
-<h2 class="title" id="category-heading">Photos</h2><div id="category-assets"><div class="empty">Loading media...</div></div></section>
-
-<section id="apartment-list-screen" class="container hidden">
-<div class="topline"><button class="secondary back" onclick="showScreen('dashboard-screen')">← Dashboard</button><span id="list-filter-label" class="pill">All Apartments</span></div>
-<h2 class="title">Apartments</h2><input id="apartment-search" type="search" placeholder="Search name, number, address..." oninput="filterApartmentList()"><div id="apartment-list"></div>
+<!-- APARTMENT ADD -->
+<section id="addApartment" class="hidden">
+<div class="card">
+<h2>Add Apartment</h2>
+<input id="aptName" placeholder="Apartment Name *">
+<input id="aptNumber" placeholder="Apartment Number">
+<input id="aptAddress" placeholder="Address">
+<input id="aptLocation" placeholder="Location">
+<input id="aptContact" placeholder="Contact Number">
+<input id="aptTechnician" placeholder="Technician Name">
+<input id="aptLat" placeholder="Latitude">
+<input id="aptLng" placeholder="Longitude">
+<button onclick="saveApartment()">Save Apartment</button>
+<button class="secondary" onclick="getGPS()">Get GPS Location</button>
+<button class="secondary" onclick="showPage('dashboard')">Back</button>
+<p id="aptMsg"></p>
+</div>
 </section>
 
-<section id="apartment-screen" class="container hidden"><button class="secondary back" onclick="showScreen('apartment-list-screen')">← Apartments</button>
-<h2 class="title" id="apartment-heading">Apartment</h2><div id="apartment-info" class="sub"></div>
-<p class="sub">Choose a module. Records are filtered by this apartment.</p><div class="grid" id="module-grid"></div></section>
+<!-- APARTMENTS -->
+<section id="apartments" class="hidden">
+<div class="card">
+<h2>Apartments</h2>
+<input id="aptSearch" placeholder="Search apartments..." oninput="renderApartments()">
+<button onclick="showPage('addApartment')">+ Add Apartment</button>
+<div id="aptList"></div>
+<button class="secondary" onclick="showPage('dashboard')">Back</button>
+</div>
+</section>
 
-<section id="module-screen" class="container hidden"><button class="secondary back" onclick="showScreen('apartment-screen')">← Apartment</button>
-<h2 class="title" id="module-heading">Module</h2><div id="module-message" class="message"></div><div id="module-assets"></div>
-<div id="record-form"></div></section>
+<!-- APARTMENT DETAILS -->
+<section id="apartmentDetail" class="hidden">
+<div class="card">
+<h2 id="detailName">Apartment</h2>
+<div id="detailInfo"></div>
+<div class="grid">
+<div class="tile" onclick="modulePage('breakdown')"><span>🚨</span>Breakdown</div>
+<div class="tile" onclick="modulePage('service')"><span>🔧</span>Service</div>
+<div class="tile" onclick="modulePage('gallery')"><span>🖼️</span>Gallery</div>
+<div class="tile" onclick="modulePage('camera')"><span>📷</span>Camera</div>
+<div class="tile" onclick="modulePage('video')"><span>🎬</span>Videos</div>
+<div class="tile" onclick="openMap()"><span>🗺️</span>Map</div>
+<div class="tile" onclick="modulePage('controls')"><span>🎛️</span>Controls</div>
+<div class="tile" onclick="modulePage('manuals')"><span>📘</span>Manuals</div>
+<div class="tile" onclick="modulePage('motors')"><span>⚙️</span>Motors</div>
+<div class="tile" onclick="modulePage('records')"><span>📋</span>Records</div>
+</div>
+<button class="secondary" onclick="showPage('apartments')">Back</button>
+</div>
+</section>
+
+<!-- MODULE -->
+<section id="module" class="hidden">
+<div class="card">
+<h2 id="moduleTitle">Module</h2>
+<input id="assetTitle" placeholder="Title / Work Description">
+<textarea id="assetNotes" placeholder="Details / Notes"></textarea>
+<input id="assetFile" type="file" accept="image/*,video/*,.pdf">
+<button onclick="saveAsset()">Save Entry</button>
+<div id="moduleList"></div>
+<button class="secondary" onclick="showPage('apartmentDetail')">Back</button>
+</div>
+</section>
+
+<!-- GLOBAL CATEGORY -->
+<section id="category" class="hidden">
+<div class="card">
+<h2 id="categoryTitle"></h2>
+<div id="categoryList"></div>
+<button class="secondary" onclick="showPage('dashboard')">Back</button>
+</div>
+</section>
+
+<!-- GLOBAL RECORDS -->
+<section id="globalRecords" class="hidden">
+<div class="card">
+<h2>📋 All Technician Records</h2>
+<input id="recordSearch" placeholder="Search records..." oninput="renderGlobalRecords()">
+<div id="globalRecordList"></div>
+<button class="secondary" onclick="showPage('dashboard')">Back</button>
+</div>
+</section>
+
+<!-- UPDATES -->
+<section id="updates" class="hidden">
+<div class="card">
+<h2>🔔 Technician Updates</h2>
+<div id="updatesList"></div>
+<button class="secondary" onclick="showPage('dashboard')">Back</button>
+</div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="hidden">
+<div class="card">
+<h2>👑 Admin Activity</h2>
+<div id="adminList"></div>
+<button class="secondary" onclick="showPage('dashboard')">Back</button>
+</div>
+</section>
+
+</div>
 
 <script>
-const SUPABASE_URL='https://bszdhcodjwflhoqxjtqb.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_wKQWg06T6Qiuv7uN5VJ4Kg_vJtl0x7H';
-const STORAGE_BUCKET='breakdown-media';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const SUPABASE_URL = "https://bszdhcodjwflhoqxjtqb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_wKQWg06T6Qiuv7uN5VJ4Kg_vJtl0x7H";
 
-let currentUser=null,apartments=[],currentApartment=null,currentModule='',apartmentFilter='',editingApartmentId=null;
-const MODULES=[
-{id:'breakdown',name:'Breakdown',icon:'🛠️'},
-{id:'service',name:'Service',icon:'🧰'},
-{id:'gallery',name:'Gallery',icon:'🖼️'},
-{id:'camera',name:'Camera',icon:'📷'},
-{id:'video',name:'Videos',icon:'🎥'},
-{id:'map',name:'Map',icon:'📍'},
-{id:'controls',name:'Controllers',icon:'🎛️'},
-{id:'manuals',name:'Manuals',icon:'📘'},
-{id:'motors',name:'Motors',icon:'⚙️'},
-{id:'records',name:'Records',icon:'📋'}
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const ADMIN_EMAIL = "sunilkumarjelly11@gmail.com";
+
+let currentUser = null;
+let apartments = [];
+let selectedApartment = null;
+let currentModule = "";
+let currentCategory = "";
+let assets = [];
+
+const pageNames=[
+"auth","dashboard","addApartment","apartments",
+"apartmentDetail","module","category","globalRecords",
+"updates","admin"
 ];
 
-function el(id){return document.getElementById(id)}
-function showScreen(id){
- ['login-screen','dashboard-screen','category-screen','apartment-list-screen','apartment-screen','module-screen'].forEach(x=>el(x).classList.add('hidden'));
- el(id).classList.remove('hidden');window.scrollTo(0,0)
+function showPage(id){
+pageNames.forEach(p=>document.getElementById(p).classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+window.scrollTo(0,0);
 }
-function showMessage(id,msg,type='error'){
- let b=el(id);b.textContent=msg;b.className='message '+(type==='ok'?'ok':'error');b.style.display='block'
-}
-function hideMessage(id){let b=el(id);b.style.display='none';b.textContent=''}
-function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function getVal(id){return el(id).value.trim()}
 
 async function login(){
- hideMessage('login-message');let email=getVal('email'),password=el('password').value;
- if(!email||!password)return showMessage('login-message','Please enter email and password.');
- el('login-btn').disabled=true;
- try{let {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;await afterLogin()}
- catch(e){showMessage('login-message','Login failed: '+e.message)}
- finally{el('login-btn').disabled=false}
+const e=email.value.trim(),p=password.value;
+const {data,error}=await db.auth.signInWithPassword({email:e,password:p});
+if(error){authMsg.textContent=error.message;return;}
+currentUser=data.user;
+await initialize();
 }
-async function signUp(){
- hideMessage('login-message');let email=getVal('email'),password=el('password').value;
- if(!email||!password)return showMessage('login-message','Enter email and password first.');
- if(password.length<6)return showMessage('login-message','Password must be at least 6 characters.');
- try{let {data,error}=await db.auth.signUp({email,password});if(error)throw error;
- if(data.session){currentUser=data.user;await afterLogin()}
- else showMessage('login-message','Account created. Confirm your email, then sign in.','ok')}
- catch(e){showMessage('login-message','Sign up failed: '+e.message)}
+
+async function signup(){
+const e=email.value.trim(),p=password.value;
+if(!e||!p){authMsg.textContent="Enter email and password";return;}
+const {data,error}=await db.auth.signUp({email:e,password:p});
+if(error){authMsg.textContent=error.message;return;}
+authMsg.textContent="Account created. Verify email if required, then login.";
 }
-async function afterLogin(){el('user-email').textContent=currentUser.email||'';showScreen('dashboard-screen');await loadApartments()}
-async function logout(){await db.auth.signOut();currentUser=null;apartments=[];currentApartment=null;showScreen('login-screen')}
-async function restoreSession(){try{let {data}=await db.auth.getSession();if(data.session){currentUser=data.session.user;await afterLogin()}else showScreen('login-screen')}catch(e){showScreen('login-screen')}}
+
+async function logout(){
+await db.auth.signOut();
+currentUser=null;
+showPage("auth");
+}
+
+async function initialize(){
+if(!currentUser)return;
+welcome.textContent="Welcome "+(currentUser.email||"Technician");
+adminCard.classList.toggle("hidden",
+currentUser.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase());
+showPage("dashboard");
+await loadApartments();
+subscribeRealtime();
+}
 
 async function loadApartments(){
- if(!currentUser)return;
- try{let {data,error}=await db.from('apartments').select('*');if(error)throw error;
- apartments=(data||[]).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{numeric:true,sensitivity:'base'}));
- renderApartmentList();hideMessage('dashboard-message')}
- catch(e){showMessage('dashboard-message','Load apartments failed: '+e.message+'\nCheck public.apartments and SELECT RLS policy.')}
+const {data,error}=await db.from("apartments").select("*").order("name");
+if(error){console.error(error);return;}
+apartments=data||[];
+renderApartments();
 }
-function clearApartmentForm(){
- editingApartmentId=null;
- ['apt-name','apt-number','apt-address','apt-location','apt-contact','apt-technician-name','apt-latitude','apt-longitude'].forEach(id=>el(id).value='');
- el('apt-form-heading').textContent='Add Apartment';el('apt-save-btn').textContent='+ Save Apartment';
- el('apt-cancel-edit').classList.add('hidden');el('apt-gps-status').textContent='GPS coordinates optional.'
+
+function renderApartments(){
+const q=(aptSearch.value||"").toLowerCase();
+aptList.innerHTML="";
+apartments.filter(a=>
+[a.name,a.apartment_number,a.address,a.location]
+.join(" ").toLowerCase().includes(q)
+).forEach(a=>{
+const div=document.createElement("div");
+div.className="item";
+div.innerHTML=`<h3>${escapeHTML(a.name||"Apartment")}</h3>
+<p>${escapeHTML(a.address||a.location||"")}</p>
+<button>Open Apartment</button>`;
+div.querySelector("button").onclick=()=>openApartment(a);
+aptList.appendChild(div);
+});
 }
-function cancelApartmentEdit(){clearApartmentForm()}
-function editApartment(id){
- let a=apartments.find(x=>String(x.id)===String(id));if(!a)return;editingApartmentId=a.id;
- el('apt-name').value=a.name||'';el('apt-number').value=a.apartment_number||'';el('apt-address').value=a.address||'';
- el('apt-location').value=a.location||'';el('apt-contact').value=a.contact_number||'';el('apt-technician-name').value=a.technician_name||'';
- el('apt-latitude').value=a.latitude??'';el('apt-longitude').value=a.longitude??'';
- el('apt-form-heading').textContent='Edit Apartment';el('apt-save-btn').textContent='Update Apartment';
- el('apt-cancel-edit').classList.remove('hidden');showScreen('dashboard-screen');window.scrollTo(0,document.body.scrollHeight)
-}
-async function getApartmentGPS(){
- if(!navigator.geolocation){el('apt-gps-status').textContent='Geolocation is not supported.';return}
- el('apt-gps-status').textContent='Getting GPS...';
- navigator.geolocation.getCurrentPosition(p=>{
- el('apt-latitude').value=p.coords.latitude;el('apt-longitude').value=p.coords.longitude;
- el('apt-gps-status').textContent='GPS saved: '+p.coords.latitude+', '+p.coords.longitude},
- e=>{el('apt-gps-status').textContent='GPS failed: '+e.message},{enableHighAccuracy:true,timeout:15000})
-}
+
 async function saveApartment(){
- hideMessage('dashboard-message');let name=getVal('apt-name');if(!name)return showMessage('dashboard-message','Apartment / Building Name is required.');
- let duplicate=apartments.some(a=>String(a.name||'').toLowerCase()===name.toLowerCase()&&String(a.id)!==String(editingApartmentId));
- if(duplicate)return showMessage('dashboard-message','An apartment with this name already exists.');
- let payload={name,apartment_number:getVal('apt-number')||null,address:getVal('apt-address')||null,location:getVal('apt-location')||null,contact_number:getVal('apt-contact')||null,technician_name:getVal('apt-technician-name')||null,latitude:el('apt-latitude').value?Number(el('apt-latitude').value):null,longitude:el('apt-longitude').value?Number(el('apt-longitude').value):null,technician:currentUser.email};
- let btn=el('apt-save-btn');btn.disabled=true;let wasEditing=!!editingApartmentId;btn.textContent='Saving...';
- try{
- let result;
- if(editingApartmentId)result=await db.from('apartments').update(payload).eq('id',editingApartmentId);
- else{
- let attempts=[payload,{name,location:payload.location,contact_number:payload.contact_number,technician:payload.technician},{name,technician:payload.technician},{name}];
- let lastErr=null;for(let candidate of attempts){let r=await db.from('apartments').insert(candidate);if(!r.error){result=r;break}lastErr=r.error;if(!/column .* does not exist|schema cache|Could not find/i.test(r.error.message))throw r.error}
- if(!result)throw lastErr;
- }
- if(result.error)throw result.error;
- clearApartmentForm();await loadApartments();showMessage('dashboard-message',wasEditing?'Apartment updated successfully.':'Apartment added successfully.','ok')
- }catch(e){showMessage('dashboard-message','Apartment save failed: '+e.message)}
- finally{btn.disabled=false;btn.textContent=editingApartmentId?'Update Apartment':'+ Save Apartment'}
-}
-async function deleteApartment(id){
- let a=apartments.find(x=>String(x.id)===String(id));if(!a)return;
- if(!confirm('Delete apartment "'+(a.name||'')+'"? This does not automatically delete its media/records.'))return;
- try{let {error}=await db.from('apartments').delete().eq('id',id);if(error)throw error;await loadApartments();showMessage('dashboard-message','Apartment deleted.','ok')}
- catch(e){showMessage('dashboard-message','Delete failed: '+e.message)}
-}
-function openApartmentList(filter){apartmentFilter=filter||'';el('list-filter-label').textContent=filter?filter.toUpperCase():'All Apartments';el('apartment-search').value='';renderApartmentList();showScreen('apartment-list-screen')}
-function renderApartmentList(){
- let list=el('apartment-list');if(!list)return;let q=(el('apartment-search')?.value||'').trim().toLowerCase();
- let rows=apartments.filter(a=>[a.name,a.apartment_number,a.address,a.location].some(v=>String(v||'').toLowerCase().includes(q)));
- if(!rows.length){list.innerHTML='<div class="empty">No apartments found. Add one from Dashboard.</div>';return}
- list.innerHTML=rows.map((a,i)=>`<div class="apt-card"><div style="min-width:0"><strong><span class="pill">${i+1}</span> ${escapeHTML(a.name||'Unnamed')}</strong><div class="muted">${escapeHTML(a.apartment_number||'')}${a.location?' · '+escapeHTML(a.location):''}</div><div class="muted">${escapeHTML(a.address||'')}</div></div><div class="row" style="flex:0 0 auto"><button class="primary" onclick="openApartment('${escapeHTML(a.id)}')">Open</button><button class="secondary" onclick="editApartment('${escapeHTML(a.id)}')">Edit</button><button class="danger" onclick="deleteApartment('${escapeHTML(a.id)}')">Delete</button></div></div>`).join('')
-}
-function filterApartmentList(){renderApartmentList()}
-function openApartment(id){
- let a=apartments.find(x=>String(x.id)===String(id));if(!a)return;currentApartment=a;
- el('apartment-heading').textContent=a.name||'Apartment';
- el('apartment-info').textContent=[a.apartment_number,a.location,a.contact_number].filter(Boolean).join(' • ');
- el('module-grid').innerHTML=MODULES.map(m=>`<div class="card" onclick="openModule('${m.id}')"><div class="ico">${m.icon}</div><h3>${m.name}</h3></div>`).join('');
- showScreen('apartment-screen');if(apartmentFilter)openModule(apartmentFilter)
-}
-function openApartmentMap(){
- if(!currentApartment)return;let a=currentApartment;
- let target=(a.latitude!=null&&a.longitude!=null)?`${a.latitude},${a.longitude}`:(a.location||a.address||a.name);
- if(!target)return showMessage('dashboard-message','This apartment has no location.');
- window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(target),'_blank')
-}
-function isImageUrl(u){return /\.(jpg|jpeg|png|gif|webp|heic|heif)(?:[?#]|$)/i.test(String(u||''))}
-function isVideoUrl(u){return /\.(mp4|webm|mov|m4v|ogg)(?:[?#]|$)/i.test(String(u||''))}
+const name=aptName.value.trim();
+if(!name){aptMsg.textContent="Apartment name required";return;}
 
-/* Dashboard category screens: photos and videos are rendered distinctly */
-async function openCategoryMedia(category){
- let names={controls:'Controllers Media',manuals:'Manuals Photos',motors:'Motors Photos'};
- el('category-heading').textContent=names[category]||'Media';
- el('category-assets').innerHTML='<div class="empty">Loading...</div>';showScreen('category-screen');
- try{
- let {data,error}=await db.from('apartment_assets').select('id,apartment_name,category,title,media_urls,created_at').eq('category',category).order('created_at',{ascending:false});
- if(error)throw error;
- let items=[];
- (data||[]).forEach(r=>(Array.isArray(r.media_urls)?r.media_urls:[]).forEach(url=>{
- if(String(url).startsWith('https://'))items.push({url,title:r.title||'Media',apt:r.apartment_name||'',date:r.created_at})
- }));
- if(!items.length){el('category-assets').innerHTML='<div class="empty">No media uploaded yet.</div>';return}
- el('category-assets').innerHTML='<div class="photo-grid">'+items.map(p=>{
- let media=isImageUrl(p.url)?`<a href="${escapeHTML(p.url)}" target="_blank" rel="noopener"><img src="${escapeHTML(p.url)}" loading="lazy" alt="Photo"></a>`:
- isVideoUrl(p.url)?`<video controls playsinline preload="metadata" src="${escapeHTML(p.url)}"></video>`:
- `<a class="asset-link" href="${escapeHTML(p.url)}" target="_blank">Open media</a>`;
- return `<article class="photo-card">${media}<strong>${escapeHTML(p.title)}</strong><div class="muted">${escapeHTML(p.apt)}</div><div class="muted">${p.date?new Date(p.date).toLocaleDateString():''}</div></article>`
- }).join('')+'</div>'
- }catch(e){showScreen('dashboard-screen');showMessage('dashboard-message','Could not load category media: '+e.message)}
+const payload={
+name,
+apartment_number:aptNumber.value.trim(),
+address:aptAddress.value.trim(),
+location:aptLocation.value.trim(),
+contact_number:aptContact.value.trim(),
+technician_name:aptTechnician.value.trim(),
+latitude:aptLat.value.trim()||null,
+longitude:aptLng.value.trim()||null,
+technician:currentUser.email
+};
+
+const {error}=await db.from("apartments").insert(payload);
+if(error){aptMsg.textContent=error.message;return;}
+
+aptMsg.textContent="Apartment saved successfully";
+["aptName","aptNumber","aptAddress","aptLocation",
+"aptContact","aptTechnician","aptLat","aptLng"]
+.forEach(id=>document.getElementById(id).value="");
+
+await loadApartments();
+showPage("apartments");
 }
 
-/* Module UI */
-let selectedModuleFile=null;
-function openModule(module){
- if(module==='map'){openApartmentMap();return}
- currentModule=module;let m=MODULES.find(x=>x.id===module);
- el('module-heading').textContent=(currentApartment.name||'Apartment')+' — '+(m?m.name:module);
- hideMessage('module-message');selectedModuleFile=null;
- const mediaOnly=['gallery','camera','video','controls','manuals','motors'].includes(module);
- el('record-form').classList.toggle('hidden',module==='records');
- if(mediaOnly)buildMediaForm(module);
- else{
-  el('record-form').innerHTML=`<h3 class="title" style="font-size:17px;margin-top:20px">Add New Record</h3>
-  <label>Title / Description</label><input id="asset-title" placeholder="Enter title / description">
-  <label>Details / Notes</label><textarea id="asset-details" placeholder="Details or service notes"></textarea>
-  <label>Date</label><input id="asset-date" type="date">
-  <label>Photo / Video / Document (optional)</label><input id="asset-file" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx">
-  <button class="success full" onclick="saveAsset()">Save Record</button>`;
-  el('asset-date').value=new Date().toISOString().slice(0,10);
- }
- showScreen('module-screen');loadModuleAssets()
+async function getGPS(){
+if(!navigator.geolocation){alert("GPS not supported");return;}
+navigator.geolocation.getCurrentPosition(pos=>{
+aptLat.value=pos.coords.latitude;
+aptLng.value=pos.coords.longitude;
+},err=>alert(err.message),{enableHighAccuracy:true});
 }
-function buildMediaForm(module){
- let accept='image/*',title='Add Photo',capture='';
- let extra='';
- if(module==='video'){accept='video/*';title='Add Video';capture='capture="environment"'}
- if(module==='gallery'){accept='image/*,video/*';title='Add Gallery Photo / Video'}
- if(module==='controls'){accept='image/*,video/*';title='Controllers: Photos and Videos';extra='<p class="small">You can choose images/videos, or use the camera capture below.</p><label>Camera photo</label><input id="camera-file" type="file" accept="image/*" capture="environment">'}
- if(module==='camera'){accept='image/*';title='Camera Photo';capture='capture="environment"'}
- if(module==='manuals'){accept='image/*';title='Manual Photos Only'}
- if(module==='motors'){accept='image/*';title='Motor Photos Only'}
- el('record-form').innerHTML=`<h3 class="title" style="font-size:17px;margin-top:20px">${title}</h3>
- <label>Select media</label><input id="media-file" type="file" accept="${accept}" ${capture}>
- ${extra}<p class="small" id="media-selected">No file selected.</p>
- <button class="success full" onclick="saveAsset()">Upload</button>`;
- el('media-file').onchange=function(){selectedModuleFile=this.files[0]||null;updateSelectedFile()};
- if(el('camera-file'))el('camera-file').onchange=function(){selectedModuleFile=this.files[0]||null;updateSelectedFile()};
-}
-function updateSelectedFile(){if(el('media-selected'))el('media-selected').textContent=selectedModuleFile?'Selected: '+selectedModuleFile.name:'No file selected'}
 
-/* Records shows all saved module categories for the current apartment */
-async function loadModuleAssets(){
- if(!currentUser||!currentApartment)return;
- el('module-assets').innerHTML='<div class="empty">Loading records...</div>';
- try{
- let q=db.from('apartment_assets').select('id,technician,apartment_name,category,title,notes,media_urls,created_at').eq('apartment_name',currentApartment.name);
- if(currentModule==='records')q=q.in('category',['breakdown','service','gallery','camera','video','controls','manuals','motors']);
- else q=q.eq('category',currentModule);
- let {data,error}=await q.order('created_at',{ascending:false});if(error)throw error;
- renderModuleAssets(data||[])
- }catch(e){el('module-assets').innerHTML='';showMessage('module-message','Could not load records: '+e.message)}
+function openApartment(a){
+selectedApartment=a;
+detailName.textContent=a.name;
+detailInfo.innerHTML=`
+<p>${escapeHTML(a.address||"")}</p>
+<p>Apartment No: ${escapeHTML(a.apartment_number||"-")}</p>
+<p>Technician: ${escapeHTML(a.technician_name||a.technician||"-")}</p>`;
+showPage("apartmentDetail");
 }
-function renderModuleAssets(rows){
- let box=el('module-assets');
- if(!rows.length){box.innerHTML=currentModule==='records'?'<div class="empty">No records saved for this apartment yet.</div>':'<div class="empty">No media/records in this section yet.</div>';return}
- box.innerHTML=rows.map(r=>{
- let notes=String(r.notes||''),dm=notes.match(/Record date:\s*(\d{4}-\d{2}-\d{2})/),date=dm?dm[1]:(r.created_at||'');
- let details=notes.replace(/\n?Record date:\s*\d{4}-\d{2}-\d{2}/,'').trim();
- let urls=Array.isArray(r.media_urls)?r.media_urls:[],links=urls.map(u=>{
- let s=String(u).startsWith('https://')?String(u):'';if(!s)return'';
- if(isImageUrl(s))return `<a href="${escapeHTML(s)}" target="_blank" rel="noopener"><img class="asset-media" src="${escapeHTML(s)}" loading="lazy" alt="Uploaded photo"></a>`;
- if(isVideoUrl(s))return `<video class="asset-media" controls playsinline preload="metadata" src="${escapeHTML(s)}"></video>`;
- return `<a class="asset-link" href="${escapeHTML(s)}" target="_blank" rel="noopener">📎 Open attachment</a>`
- }).join('');
- let cat=({breakdown:'BREAKDOWN',service:'SERVICE',controls:'CONTROLLERS',manuals:'MANUALS',motors:'MOTORS',camera:'CAMERA',video:'VIDEO',gallery:'GALLERY'})[r.category]||String(r.category||'').toUpperCase();
- return `<article class="asset-card"><div class="row"><strong>${escapeHTML(r.title||'Untitled')}</strong><span class="pill">${escapeHTML(cat)}</span></div>
- <div class="muted">Technician: ${escapeHTML(r.technician||'Unknown')}</div><div class="muted">Record date: ${escapeHTML(date)}</div>
- ${details?`<p>${escapeHTML(details).replace(/\n/g,'<br>')}</p>`:''}${links}
- <div class="muted">Saved: ${r.created_at?new Date(r.created_at).toLocaleString():''}</div></article>`
- }).join('')
+
+function openMap(){
+if(!selectedApartment)return;
+let query=selectedApartment.latitude&&selectedApartment.longitude
+?selectedApartment.latitude+","+selectedApartment.longitude
+:selectedApartment.location||selectedApartment.address||selectedApartment.name;
+window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(query),"_blank");
+}
+
+function modulePage(m){
+currentModule=m;
+moduleTitle.textContent=m.toUpperCase()+" - "+selectedApartment.name;
+assetTitle.value="";
+assetNotes.value="";
+assetFile.value="";
+showPage("module");
+loadModuleAssets();
 }
 
 async function saveAsset(){
- if(!currentUser||!currentApartment)return showMessage('module-message','Sign in and open an apartment first.');
- if(currentModule==='records')return showMessage('module-message','Records is view-only.');
- const mediaOnly=['gallery','camera','video','controls','manuals','motors'].includes(currentModule);
- let file=mediaOnly?selectedModuleFile:(el('asset-file')?.files[0]||null);
- if(mediaOnly&&!file)return showMessage('module-message','Please select a media file.');
- let title=mediaOnly?(file?.name||'Media'):(getVal('asset-title')||file?.name||'Record');
- let details=mediaOnly?'':getVal('asset-details');
- if(!mediaOnly&&!title&&!details&&!file)return showMessage('module-message','Enter title/details or choose a file.');
- if(file){
-  if(['camera','manuals','motors'].includes(currentModule)&&!file.type.startsWith('image/'))return showMessage('module-message','This section accepts photos only.');
-  if(currentModule==='video'&&!file.type.startsWith('video/'))return showMessage('module-message','Videos section accepts video files only.');
-  if(currentModule==='controls'&&!file.type.startsWith('image/')&&!file.type.startsWith('video/'))return showMessage('module-message','Controllers accepts photos and videos only.');
-  if(currentModule==='gallery'&&!file.type.startsWith('image/')&&!file.type.startsWith('video/'))return showMessage('module-message','Gallery accepts photos and videos only.');
- }
- let btn=el('record-form').querySelector('button');if(btn){btn.disabled=true;btn.textContent='Uploading...'}
- try{
-  let urls=[];
-  if(file){
-   let safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),folder=(currentUser.id||'tech').replace(/[^a-zA-Z0-9_-]/g,'_');
-   let path=`${folder}/${currentApartment.id}/${currentModule}/${Date.now()}_${safe}`;
-   let {error:ue}=await db.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:false,contentType:file.type||undefined});
-   if(ue)throw new Error('Upload failed: '+ue.message);
-   let {data}=db.storage.from(STORAGE_BUCKET).getPublicUrl(path);if(data?.publicUrl)urls.push(data.publicUrl)
-  }
-  let date=el('asset-date')?.value||new Date().toISOString().slice(0,10);
-  let notes=details?details+'\n':'';
-  if(!mediaOnly)notes+='Record date: '+date;
-  let {error}=await db.from('apartment_assets').insert({
-   technician:currentUser.email,apartment_name:currentApartment.name,category:currentModule,
-   title:title,notes:notes,media_urls:urls
-  });
-  if(error)throw error;
-  showMessage('module-message','Uploaded/saved successfully.','ok');
-  selectedModuleFile=null;openModule(currentModule);
- }catch(e){showMessage('module-message',e.message||'Could not save record.')}
- finally{if(btn){btn.disabled=false;btn.textContent='Upload'}}
+if(!selectedApartment){alert("Select apartment");return;}
+const title=assetTitle.value.trim();
+const notes=assetNotes.value.trim();
+const file=assetFile.files[0];
+let media_urls=[];
+
+if(file){
+const path=Date.now()+"_"+file.name.replace(/[^\w.-]/g,"_");
+const {error:uploadError}=await db.storage.from("breakdown-media").upload(path,file);
+if(uploadError){alert("Upload failed: "+uploadError.message);return;}
+const {data}=db.storage.from("breakdown-media").getPublicUrl(path);
+media_urls=[data.publicUrl];
 }
-restoreSession();
+
+const payload={
+apartment_name:selectedApartment.name,
+category:currentModule,
+title:title||currentModule,
+notes,
+media_urls,
+technician:currentUser.email
+};
+
+const {error}=await db.from("apartment_assets").insert(payload);
+if(error){alert(error.message);return;}
+alert("Saved successfully");
+await loadModuleAssets();
+}
+
+async function loadModuleAssets(){
+const {data,error}=await db.from("apartment_assets")
+.select("*")
+.eq("apartment_name",selectedApartment.name)
+.eq("category",currentModule)
+.order("created_at",{ascending:false});
+
+if(error){moduleList.innerHTML=error.message;return;}
+assets=data||[];
+renderAssets(moduleList,assets);
+}
+
+function renderAssets(target,list){
+target.innerHTML="";
+list.forEach(a=>{
+const div=document.createElement("div");
+div.className="item";
+div.innerHTML=`<h3>${escapeHTML(a.title||a.category)}</h3>
+<p>${escapeHTML(a.notes||"")}</p>
+<small>${escapeHTML(a.technician||"")} · ${escapeHTML(a.created_at||"")}</small>`;
+(target===moduleList?div:null);
+if(Array.isArray(a.media_urls)){
+a.media_urls.forEach(url=>{
+if(!url)return;
+if(/\.(mp4|webm|mov)(\?|$)/i.test(url)){
+const v=document.createElement("video");
+v.src=url;v.controls=true;v.playsInline=true;
+div.appendChild(v);
+}else{
+const link=document.createElement("a");
+link.href=url;link.target="_blank";link.textContent="Open attachment";
+div.appendChild(link);
+}
+});
+}
+target.appendChild(div);
+});
+}
+
+async function categoryPage(cat){
+currentCategory=cat;
+categoryTitle.textContent=cat.toUpperCase();
+showPage("category");
+const {data,error}=await db.from("apartment_assets")
+.select("*").eq("category",cat).order("created_at",{ascending:false});
+if(error){categoryList.textContent=error.message;return;}
+renderAssets(categoryList,data||[]);
+}
+
+async function globalRecords(){
+showPage("globalRecords");
+await renderGlobalRecords();
+}
+
+async function renderGlobalRecords(){
+const q=(recordSearch.value||"").toLowerCase();
+const {data,error}=await db.from("apartment_assets")
+.select("*").order("created_at",{ascending:false}).limit(500);
+if(error){globalRecordList.textContent=error.message;return;}
+const filtered=(data||[]).filter(a=>
+[a.apartment_name,a.category,a.title,a.notes,a.technician]
+.join(" ").toLowerCase().includes(q));
+renderAssets(globalRecordList,filtered);
+}
+
+async function updatesPage(){
+showPage("updates");
+const {data,error}=await db.from("admin_notifications")
+.select("*").order("created_at",{ascending:false}).limit(100);
+if(error){updatesList.textContent="Notifications table not configured. Run SQL setup.";return;}
+renderAssets(updatesList,data||[]);
+}
+
+async function adminPage(){
+if(currentUser.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+alert("Admin only");return;
+}
+showPage("admin");
+const {data,error}=await db.from("admin_notifications")
+.select("*").order("created_at",{ascending:false}).limit(200);
+if(error){adminList.textContent=error.message;return;}
+renderAssets(adminList,data||[]);
+}
+
+function subscribeRealtime(){
+db.channel("jsk-shared-updates")
+.on("postgres_changes",{event:"*",schema:"public",table:"apartments"},payload=>{
+loadApartments();
+notify("Apartment data updated");
+})
+.on("postgres_changes",{event:"*",schema:"public",table:"apartment_assets"},payload=>{
+notify("Technician added/updated an entry");
+if(!document.getElementById("module").classList.contains("hidden"))loadModuleAssets();
+})
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"admin_notifications"},payload=>{
+notify(payload.new.summary||"New technician update");
+})
+.subscribe();
+}
+
+function notify(message){
+console.log("JSK Update:",message);
+if("Notification" in window && Notification.permission==="granted"){
+new Notification("JSK Elevators",{body:message});
+}
+}
+
+if("Notification" in window && Notification.permission==="default"){
+Notification.requestPermission();
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+db.auth.getSession().then(({data})=>{
+if(data.session){
+currentUser=data.session.user;
+initialize();
+}
+});
 </script>
 </body>
 </html>
