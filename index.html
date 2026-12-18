@@ -31,7 +31,7 @@ button:disabled{opacity:.5}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.tile{background:white;border:1px solid var(--border);border-radius:14px;padding:18px 10px;text-align:center;box-shadow:0 3px 10px #102b4510;cursor:pointer}
+.tile{background:white;border:1px solid var(--border);border-radius:14px;padding:18px 10px;text-align:center;box-shadow:0 3px 10px #102b4510;cursor:pointer;position:relative}
 .tile .ico{font-size:27px;display:block;margin-bottom:8px}
 .tile strong{font-size:14px}
 .muted{color:var(--muted);font-size:12px}
@@ -46,6 +46,9 @@ button:disabled{opacity:.5}
 #message.show{display:block;background:#fff2d8;color:#694600}
 footer{text-align:center;color:#8090a2;padding:25px;font-size:11px}
 a{color:#1265b0}
+.unreadBadge{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 6px;background:#e53935;color:white;border-radius:20px;font-size:12px;font-weight:900;margin-left:5px}
+.readStatus{color:#138653;font-size:11px;font-weight:bold}
+.unreadItem{border-left:4px solid #1265b0}
 @media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
@@ -60,7 +63,6 @@ a{color:#1265b0}
 <div class="container">
 <div id="message"></div>
 
-<!-- LOGIN -->
 <section id="loginPage">
  <div class="card" style="margin-top:35px">
   <h2>Welcome to JSK Elevators</h2>
@@ -73,7 +75,6 @@ a{color:#1265b0}
  </div>
 </section>
 
-<!-- DASHBOARD -->
 <section id="dashboardPage" class="hidden">
  <div class="card">
   <div class="topline"><div><h2>Dashboard</h2><div class="muted" id="welcomeText">Welcome</div></div><span class="pill">Technician App</span></div>
@@ -86,12 +87,15 @@ a{color:#1265b0}
   <div class="tile" onclick="showPage('categoryPage');loadCategory('Controls')"><span class="ico">🎛️</span><strong>Controls</strong></div>
   <div class="tile" onclick="showPage('categoryPage');loadCategory('Manuals')"><span class="ico">📘</span><strong>Manuals</strong></div>
   <div class="tile" onclick="showPage('categoryPage');loadCategory('Motors')"><span class="ico">⚙️</span><strong>Motors</strong></div>
-  <div class="tile" onclick="showPage('updatesPage');loadUpdates()"><span class="ico">🔔</span><strong>Updates</strong></div>
+  <div class="tile" onclick="showPage('updatesPage');loadUpdates()">
+   <span class="ico">🔔</span>
+   <strong>Updates</strong>
+   <span id="unreadBadge" class="unreadBadge hidden">0</span>
+  </div>
   <div class="tile" id="adminTile" onclick="showPage('adminPage');loadAdmin()" style="display:none"><span class="ico">🛡️</span><strong>Admin Dashboard</strong></div>
  </div>
 </section>
 
-<!-- ADD APARTMENT -->
 <section id="addApartmentPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
  <div class="card">
@@ -111,7 +115,6 @@ a{color:#1265b0}
  </div>
 </section>
 
-<!-- APARTMENTS -->
 <section id="apartmentsPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
  <div class="card">
@@ -121,7 +124,6 @@ a{color:#1265b0}
  </div>
 </section>
 
-<!-- APARTMENT DETAIL -->
 <section id="apartmentDetailPage" class="hidden">
  <button class="back" onclick="showPage('apartmentsPage')">← Apartments</button>
  <div class="card">
@@ -142,7 +144,6 @@ a{color:#1265b0}
  </div>
 </section>
 
-<!-- MODULE -->
 <section id="modulePage" class="hidden">
  <button class="back" onclick="showPage('apartmentDetailPage')">← Apartment</button>
  <div class="card">
@@ -158,7 +159,6 @@ a{color:#1265b0}
  </div>
 </section>
 
-<!-- GLOBAL CATEGORY -->
 <section id="categoryPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
  <div class="card">
@@ -167,7 +167,6 @@ a{color:#1265b0}
  </div>
 </section>
 
-<!-- GLOBAL RECORDS -->
 <section id="globalRecordsPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
  <div class="card">
@@ -177,17 +176,18 @@ a{color:#1265b0}
  </div>
 </section>
 
-<!-- UPDATES -->
 <section id="updatesPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
  <div class="card">
-  <h2>🔔 Updates & Notifications</h2>
-  <div class="muted">Latest activity from the app</div>
+  <div class="topline">
+   <h2>🔔 Updates & Notifications</h2>
+   <button class="small success" onclick="markAllAsRead()">Mark All as Read</button>
+  </div>
+  <div class="muted" id="unreadText">Loading notifications...</div>
   <div id="notificationList"></div>
  </div>
 </section>
 
-<!-- ADMIN -->
 <section id="adminPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
  <div class="card">
@@ -214,6 +214,7 @@ let currentModule = "";
 let apartments = [];
 let allAssets = [];
 let realtimeChannel = null;
+let notificationRows = [];
 
 const pages = [
  "loginPage","dashboardPage","addApartmentPage","apartmentsPage",
@@ -246,6 +247,58 @@ function dateText(value){
  return isNaN(d)?"":d.toLocaleString();
 }
 
+/* NOTIFICATION READ STATUS */
+function isRead(notification){
+ const readers=notification.read_by||[];
+ return Array.isArray(readers)&&readers.includes(currentUser.id);
+}
+function updateUnreadBadge(rows){
+ if(!currentUser)return;
+ const unread=(rows||[]).filter(n=>!isRead(n)).length;
+ const badge=el("unreadBadge");
+ badge.textContent=unread>99?"99+":unread;
+ badge.classList.toggle("hidden",unread===0);
+ if(el("unreadText")){
+  el("unreadText").textContent=unread+" unread notification(s)";
+ }
+}
+async function refreshUnreadCount(){
+ if(!currentUser)return;
+ const {data,error}=await db.from("admin_notifications")
+  .select("id,read_by")
+  .order("created_at",{ascending:false})
+  .limit(500);
+ if(error){console.log("Unread count:",error.message);return}
+ updateUnreadBadge(data||[]);
+}
+async function markAsRead(id){
+ if(!currentUser)return;
+ const notification=notificationRows.find(n=>String(n.id)===String(id));
+ if(!notification)return;
+ if(isRead(notification))return;
+ const readers=Array.isArray(notification.read_by)?[...notification.read_by]:[];
+ readers.push(currentUser.id);
+ const {error}=await db.from("admin_notifications")
+  .update({read_by:readers})
+  .eq("id",id);
+ if(error)return msg("Could not mark as read: "+error.message);
+ await loadUpdates();
+}
+async function markAllAsRead(){
+ if(!currentUser)return;
+ const unread=notificationRows.filter(n=>!isRead(n));
+ if(!unread.length)return msg("All notifications are already read.");
+ for(const n of unread){
+  const readers=Array.isArray(n.read_by)?[...n.read_by]:[];
+  if(!readers.includes(currentUser.id))readers.push(currentUser.id);
+  const {error}=await db.from("admin_notifications")
+   .update({read_by:readers})
+   .eq("id",n.id);
+  if(error)return msg("Update error: "+error.message);
+ }
+ msg("All notifications marked as read.");
+ await loadUpdates();
+}
 async function login(){
  const email=el("email").value.trim();
  const password=el("password").value;
@@ -272,8 +325,10 @@ async function signup(){
 async function logout(){
  await db.auth.signOut();
  currentUser=null;
+ notificationRows=[];
  if(realtimeChannel)await db.removeChannel(realtimeChannel);
  el("logoutBtn").classList.add("hidden");
+ el("unreadBadge").classList.add("hidden");
  showPage("loginPage");
 }
 async function initialize(){
@@ -284,6 +339,7 @@ async function initialize(){
  showPage("dashboardPage");
  await loadApartments();
  await loadAllAssets();
+ await refreshUnreadCount();
  subscribeRealtime();
 }
 
@@ -310,8 +366,7 @@ async function saveApartment(){
   longitude:el("aptLng").value||null,
   user_id:currentUser.id
  };
- let query=db.from("apartments").insert(record);
- const {error}=await query;
+ const {error}=await db.from("apartments").insert(record);
  if(error)return msg("Save error: "+error.message);
  msg("Apartment saved successfully.");
  ["aptName","aptNumber","aptAddress","aptLocation","aptContact","aptTechnician","aptLat","aptLng"].forEach(id=>el(id).value="");
@@ -502,10 +557,17 @@ function renderGlobalRecords(){
  renderAssets(rows,"globalRecordList");
 }
 
+/* NOTIFICATIONS */
 async function loadUpdates(){
- const {data,error}=await db.from("admin_notifications").select("*").order("created_at",{ascending:false}).limit(100);
- if(error){el("notificationList").innerHTML=`<p class="muted">${safe(error.message)}</p>`;return}
- renderNotifications(data||[],"notificationList");
+ const {data,error}=await db.from("admin_notifications")
+  .select("*").order("created_at",{ascending:false}).limit(500);
+ if(error){
+  el("notificationList").innerHTML=`<p class="muted">${safe(error.message)}</p>`;
+  return;
+ }
+ notificationRows=data||[];
+ updateUnreadBadge(notificationRows);
+ renderNotifications(notificationRows,"notificationList",true);
 }
 async function loadAdmin(){
  if(!adminUser())return msg("Admin access only.");
@@ -521,18 +583,24 @@ async function loadAdmin(){
   </div>`;
  if(notes.error){
   el("adminNotifications").innerHTML=`<p class="muted">${safe(notes.error.message)}</p>`;
- }else renderNotifications(notes.data||[],"adminNotifications");
+ }else renderNotifications(notes.data||[],"adminNotifications",false);
 }
-function renderNotifications(rows,target){
+function renderNotifications(rows,target,allowRead){
  const box=el(target);
  if(!box)return;
  if(!rows.length){box.innerHTML='<p class="muted">No notifications yet.</p>';return}
- box.innerHTML=rows.map(n=>`
-  <div class="item">
-   <div class="item-title">${safe(n.summary||n.event_type||"App Update")}</div>
+ box.innerHTML=rows.map(n=>{
+  const read=isRead(n);
+  return `<div class="item ${read?"":"unreadItem"}">
+   <div class="topline">
+    <div class="item-title">${safe(n.summary||n.event_type||"App Update")}</div>
+    ${read?'<span class="readStatus">✓ Read</span>':'<span class="pill">New</span>'}
+   </div>
    <p>${safe(n.details||"New activity in JSK Elevators")}</p>
    <div class="muted">${safe(n.actor_email||"")} ${safe(n.apartment_name||"")}<br>${dateText(n.created_at)}</div>
-  </div>`).join("");
+   ${allowRead&&!read?`<button class="small success" style="margin-top:10px" onclick="markAsRead('${safe(n.id)}')">✓ Mark as Read</button>`:""}
+  </div>`;
+ }).join("");
 }
 function subscribeRealtime(){
  if(realtimeChannel)db.removeChannel(realtimeChannel);
@@ -545,6 +613,7 @@ function subscribeRealtime(){
  })
  .on("postgres_changes",{event:"*",schema:"public",table:"admin_notifications"},async()=>{
   await loadUpdates();
+  await refreshUnreadCount();
   if(adminUser())await loadAdmin();
  })
  .subscribe();
