@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#071d35">
 <title>JSK ELEVATORS - Lift Technician</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{--bg:#eef3f8;--navy:#071d35;--blue:#1265b0;--white:#fff;--muted:#718096;--border:#dce5ef;--green:#138653;--red:#d64545}
 *{box-sizing:border-box}
@@ -49,13 +50,22 @@ a{color:#1265b0}
 .unreadBadge{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 6px;background:#e53935;color:white;border-radius:20px;font-size:12px;font-weight:900;margin-left:5px}
 .readStatus{color:#138653;font-size:11px;font-weight:bold}
 .unreadItem{border-left:4px solid #1265b0}
+.photoActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.photoActions button{width:100%;padding:15px 8px}
+.photoPreview{border:1px dashed #b8c9db;border-radius:12px;padding:10px;margin:12px 0;text-align:center}
+.photoPreview img{width:100%;max-height:350px;object-fit:contain;border-radius:9px}
 @media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
+
 <body>
+
 <header>
  <div class="head">
-  <div><div class="brand">⚡ JSK ELEVATORS</div><div class="sub">LIFT TECHNICIAN MANAGEMENT</div></div>
+  <div>
+   <div class="brand">⚡ JSK ELEVATORS</div>
+   <div class="sub">LIFT TECHNICIAN MANAGEMENT</div>
+  </div>
   <button id="logoutBtn" class="small danger hidden" onclick="logout()">Logout</button>
  </div>
 </header>
@@ -63,6 +73,7 @@ a{color:#1265b0}
 <div class="container">
 <div id="message"></div>
 
+<!-- LOGIN -->
 <section id="loginPage">
  <div class="card" style="margin-top:35px">
   <h2>Welcome to JSK Elevators</h2>
@@ -75,60 +86,106 @@ a{color:#1265b0}
  </div>
 </section>
 
+<!-- DASHBOARD -->
 <section id="dashboardPage" class="hidden">
  <div class="card">
-  <div class="topline"><div><h2>Dashboard</h2><div class="muted" id="welcomeText">Welcome</div></div><span class="pill">Technician App</span></div>
+  <div class="topline">
+   <div>
+    <h2>Dashboard</h2>
+    <div class="muted" id="welcomeText">Welcome</div>
+   </div>
+   <span class="pill">Technician App</span>
+  </div>
  </div>
+
  <div class="grid">
-  <div class="tile" onclick="showPage('apartmentsPage');loadApartments()"><span class="ico">🏢</span><strong>Apartments</strong></div>
-  <div class="tile" onclick="showPage('addApartmentPage')"><span class="ico">➕</span><strong>Add Apartment</strong></div>
-  <div class="tile" onclick="showPage('globalRecordsPage');loadGlobalRecords()"><span class="ico">📋</span><strong>Record List</strong></div>
-  <div class="tile" onclick="showPage('categoryPage');loadCategory('Videos')"><span class="ico">🎥</span><strong>Videos</strong></div>
-  <div class="tile" onclick="showPage('categoryPage');loadCategory('Controls')"><span class="ico">🎛️</span><strong>Controls</strong></div>
-  <div class="tile" onclick="showPage('categoryPage');loadCategory('Manuals')"><span class="ico">📘</span><strong>Manuals</strong></div>
-  <div class="tile" onclick="showPage('categoryPage');loadCategory('Motors')"><span class="ico">⚙️</span><strong>Motors</strong></div>
+  <div class="tile" onclick="showPage('apartmentsPage');loadApartments()">
+   <span class="ico">🏢</span><strong>Apartments</strong>
+  </div>
+
+  <div class="tile" onclick="showPage('addApartmentPage')">
+   <span class="ico">➕</span><strong>Add Apartment</strong>
+  </div>
+
+  <div class="tile" onclick="showPage('globalRecordsPage');loadGlobalRecords()">
+   <span class="ico">📋</span><strong>Record List</strong>
+  </div>
+
+  <div class="tile" onclick="showPage('categoryPage');loadCategory('Videos')">
+   <span class="ico">🎥</span><strong>Videos</strong>
+  </div>
+
+  <div class="tile" onclick="showPage('categoryPage');loadCategory('Controls')">
+   <span class="ico">🎛️</span><strong>Controls</strong>
+  </div>
+
+  <div class="tile" onclick="showPage('categoryPage');loadCategory('Manuals')">
+   <span class="ico">📘</span><strong>Manuals</strong>
+  </div>
+
+  <div class="tile" onclick="showPage('categoryPage');loadCategory('Motors')">
+   <span class="ico">⚙️</span><strong>Motors</strong>
+  </div>
+
   <div class="tile" onclick="showPage('updatesPage');loadUpdates()">
    <span class="ico">🔔</span>
    <strong>Updates</strong>
    <span id="unreadBadge" class="unreadBadge hidden">0</span>
   </div>
-  <div class="tile" id="adminTile" onclick="showPage('adminPage');loadAdmin()" style="display:none"><span class="ico">🛡️</span><strong>Admin Dashboard</strong></div>
+
+  <div class="tile" id="adminTile" onclick="showPage('adminPage');loadAdmin()" style="display:none">
+   <span class="ico">🛡️</span><strong>Admin Dashboard</strong>
+  </div>
  </div>
 </section>
 
+<!-- ADD APARTMENT -->
 <section id="addApartmentPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
+
  <div class="card">
   <h2>Add Apartment</h2>
+
   <input id="aptName" placeholder="Apartment / Building Name *">
   <input id="aptNumber" placeholder="Apartment Number">
   <input id="aptAddress" placeholder="Address">
   <input id="aptLocation" placeholder="Location / Area">
   <input id="aptContact" placeholder="Contact Number">
   <input id="aptTechnician" placeholder="Technician Name">
+
   <div class="row">
    <input id="aptLat" placeholder="Latitude" readonly>
    <input id="aptLng" placeholder="Longitude" readonly>
   </div>
+
   <button class="btn2" onclick="getGPS()">📍 Get Current GPS Location</button>
   <button style="width:100%;margin-top:10px" onclick="saveApartment()">Save Apartment</button>
  </div>
 </section>
 
+<!-- APARTMENTS -->
 <section id="apartmentsPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
+
  <div class="card">
-  <div class="topline"><h2>Apartments</h2><button class="small" onclick="showPage('addApartmentPage')">+ Add</button></div>
+  <div class="topline">
+   <h2>Apartments</h2>
+   <button class="small" onclick="showPage('addApartmentPage')">+ Add</button>
+  </div>
+
   <input id="aptSearch" placeholder="Search name, number, address or location" oninput="renderApartments()">
   <div id="apartmentList"></div>
  </div>
 </section>
 
+<!-- APARTMENT DETAIL -->
 <section id="apartmentDetailPage" class="hidden">
  <button class="back" onclick="showPage('apartmentsPage')">← Apartments</button>
+
  <div class="card">
   <h2 id="detailName">Apartment</h2>
   <div id="detailInfo" class="muted"></div>
+
   <div class="grid" style="margin-top:16px">
    <div class="tile" onclick="openModule('Breakdown')"><span class="ico">🚨</span><strong>Breakdown</strong></div>
    <div class="tile" onclick="openModule('Service')"><span class="ico">🧰</span><strong>Service</strong></div>
@@ -144,31 +201,41 @@ a{color:#1265b0}
  </div>
 </section>
 
+<!-- MODULE -->
 <section id="modulePage" class="hidden">
  <button class="back" onclick="showPage('apartmentDetailPage')">← Apartment</button>
+
  <div class="card">
   <h2 id="moduleTitle">Module</h2>
+
   <div id="moduleForm">
    <input id="assetTitle" placeholder="Title / Subject">
    <textarea id="assetDescription" placeholder="Details / Work description"></textarea>
+
    <label class="muted">Attach photo or video</label>
    <input id="assetFiles" type="file" multiple accept="image/*,video/*">
+
    <button style="width:100%" onclick="saveAsset()">Save Record / Upload</button>
   </div>
+
   <div id="moduleAssets"></div>
  </div>
 </section>
 
+<!-- CATEGORY -->
 <section id="categoryPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
+
  <div class="card">
   <h2 id="categoryTitle">Category</h2>
   <div id="categoryAssets"></div>
  </div>
 </section>
 
+<!-- GLOBAL RECORDS -->
 <section id="globalRecordsPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
+
  <div class="card">
   <h2>All Records</h2>
   <input id="recordSearch" placeholder="Search records..." oninput="renderGlobalRecords()">
@@ -176,23 +243,90 @@ a{color:#1265b0}
  </div>
 </section>
 
+<!-- UPDATES -->
 <section id="updatesPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
+
  <div class="card">
+
   <div class="topline">
    <h2>🔔 Updates & Notifications</h2>
    <button class="small success" onclick="markAllAsRead()">Mark All as Read</button>
   </div>
+
   <div class="muted" id="unreadText">Loading notifications...</div>
+
+  <!-- UPDATES PHOTOS -->
+  <div class="card" style="background:#f5f9fd;margin-top:18px">
+
+   <h3>📸 Updates Photos</h3>
+
+   <p class="muted">
+    Take a new photo using Camera or select a photo from Gallery.
+   </p>
+
+   <div class="photoActions">
+    <button onclick="openUpdatesCamera()">📷 Camera</button>
+    <button class="btn2" onclick="openUpdatesGallery()">🖼️ Gallery</button>
+   </div>
+
+   <!-- CAMERA -->
+   <input
+    id="updatesCameraInput"
+    type="file"
+    accept="image/*"
+    capture="environment"
+    class="hidden"
+    onchange="previewUpdatesPhoto(this)"
+   >
+
+   <!-- GALLERY -->
+   <input
+    id="updatesGalleryInput"
+    type="file"
+    accept="image/*"
+    class="hidden"
+    onchange="previewUpdatesPhoto(this)"
+   >
+
+   <div id="updatesPhotoPreview"></div>
+
+   <input
+    id="updatesPhotoTitle"
+    placeholder="Photo title (optional)"
+   >
+
+   <button
+    id="saveUpdatesPhotoBtn"
+    class="success"
+    style="width:100%"
+    onclick="saveUpdatesPhoto()"
+   >
+    💾 Save Photo
+   </button>
+
+   <h3 style="margin-top:22px">Saved Photos</h3>
+
+   <div id="updatesPhotosList">
+    <p class="muted">Loading photos...</p>
+   </div>
+
+  </div>
+
+  <h3>Notifications</h3>
   <div id="notificationList"></div>
+
  </div>
 </section>
 
+<!-- ADMIN -->
 <section id="adminPage" class="hidden">
  <button class="back" onclick="showPage('dashboardPage')">← Dashboard</button>
+
  <div class="card">
   <h2>🛡️ Admin Dashboard</h2>
   <div id="adminStats"></div>
+
   <h3>Recent Notifications</h3>
   <div id="adminNotifications"></div>
  </div>
@@ -208,6 +342,7 @@ const ADMIN_EMAIL = "sunilkumarjelly11@gmail.com";
 const BUCKET = "breakdown-media";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentUser = null;
 let currentApartment = null;
 let currentModule = "";
@@ -216,13 +351,19 @@ let allAssets = [];
 let realtimeChannel = null;
 let notificationRows = [];
 
+let selectedUpdatesPhoto = null;
+let updatesPhotoPreviewURL = null;
+
 const pages = [
  "loginPage","dashboardPage","addApartmentPage","apartmentsPage",
  "apartmentDetailPage","modulePage","categoryPage",
  "globalRecordsPage","updatesPage","adminPage"
 ];
 
-function el(id){return document.getElementById(id)}
+function el(id){
+ return document.getElementById(id);
+}
+
 function msg(text){
  const box=el("message");
  box.textContent=text;
@@ -230,17 +371,28 @@ function msg(text){
  window.scrollTo({top:0,behavior:"smooth"});
  setTimeout(()=>box.classList.remove("show"),5000);
 }
+
 function showPage(id){
  pages.forEach(p=>el(p).classList.add("hidden"));
  el(id).classList.remove("hidden");
  window.scrollTo(0,0);
 }
+
 function adminUser(){
- return currentUser && currentUser.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+ return currentUser &&
+ currentUser.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
 }
+
 function safe(value){
- return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
+
 function dateText(value){
  if(!value)return "";
  const d=new Date(value);
@@ -248,73 +400,131 @@ function dateText(value){
 }
 
 /* NOTIFICATION READ STATUS */
+
 function isRead(notification){
  const readers=notification.read_by||[];
  return Array.isArray(readers)&&readers.includes(currentUser.id);
 }
+
 function updateUnreadBadge(rows){
  if(!currentUser)return;
+
  const unread=(rows||[]).filter(n=>!isRead(n)).length;
  const badge=el("unreadBadge");
+
  badge.textContent=unread>99?"99+":unread;
  badge.classList.toggle("hidden",unread===0);
+
  if(el("unreadText")){
   el("unreadText").textContent=unread+" unread notification(s)";
  }
 }
+
 async function refreshUnreadCount(){
  if(!currentUser)return;
+
  const {data,error}=await db.from("admin_notifications")
   .select("id,read_by")
   .order("created_at",{ascending:false})
   .limit(500);
- if(error){console.log("Unread count:",error.message);return}
+
+ if(error){
+  console.log("Unread count:",error.message);
+  return;
+ }
+
  updateUnreadBadge(data||[]);
 }
+
 async function markAsRead(id){
  if(!currentUser)return;
- const notification=notificationRows.find(n=>String(n.id)===String(id));
+
+ const notification=notificationRows.find(
+  n=>String(n.id)===String(id)
+ );
+
  if(!notification)return;
  if(isRead(notification))return;
- const readers=Array.isArray(notification.read_by)?[...notification.read_by]:[];
+
+ const readers=Array.isArray(notification.read_by)
+  ?[...notification.read_by]:[];
+
  readers.push(currentUser.id);
+
  const {error}=await db.from("admin_notifications")
   .update({read_by:readers})
   .eq("id",id);
+
  if(error)return msg("Could not mark as read: "+error.message);
+
  await loadUpdates();
 }
+
 async function markAllAsRead(){
  if(!currentUser)return;
+
  const unread=notificationRows.filter(n=>!isRead(n));
- if(!unread.length)return msg("All notifications are already read.");
+
+ if(!unread.length){
+  return msg("All notifications are already read.");
+ }
+
  for(const n of unread){
   const readers=Array.isArray(n.read_by)?[...n.read_by]:[];
-  if(!readers.includes(currentUser.id))readers.push(currentUser.id);
+
+  if(!readers.includes(currentUser.id)){
+   readers.push(currentUser.id);
+  }
+
   const {error}=await db.from("admin_notifications")
    .update({read_by:readers})
    .eq("id",n.id);
+
   if(error)return msg("Update error: "+error.message);
  }
+
  msg("All notifications marked as read.");
  await loadUpdates();
 }
+
+/* LOGIN */
+
 async function login(){
  const email=el("email").value.trim();
  const password=el("password").value;
- if(!email||!password)return msg("Enter email and password.");
- const {data,error}=await db.auth.signInWithPassword({email,password});
+
+ if(!email||!password){
+  return msg("Enter email and password.");
+ }
+
+ const {data,error}=await db.auth.signInWithPassword({
+  email,password
+ });
+
  if(error)return msg(error.message);
+
  currentUser=data.user;
  await initialize();
 }
+
 async function signup(){
  const email=el("email").value.trim();
  const password=el("password").value;
- if(!email||!password)return msg("Enter email and password.");
- if(password.length<6)return msg("Password must be at least 6 characters.");
- const {data,error}=await db.auth.signUp({email,password});
+
+ if(!email||!password){
+  return msg("Enter email and password.");
+ }
+
+ if(password.length<6){
+  return msg("Password must be at least 6 characters.");
+ }
+
+ const {data,error}=await db.auth.signUp({
+  email,password
+ });
+
  if(error)return msg(error.message);
+
  if(data.session){
   currentUser=data.user;
   await initialize();
@@ -322,39 +532,78 @@ async function signup(){
   msg("Account created. Check your email for confirmation, then login.");
  }
 }
+
 async function logout(){
  await db.auth.signOut();
+
  currentUser=null;
+ currentApartment=null;
  notificationRows=[];
- if(realtimeChannel)await db.removeChannel(realtimeChannel);
+ selectedUpdatesPhoto=null;
+
+ if(realtimeChannel){
+  await db.removeChannel(realtimeChannel);
+  realtimeChannel=null;
+ }
+
  el("logoutBtn").classList.add("hidden");
  el("unreadBadge").classList.add("hidden");
+
  showPage("loginPage");
 }
+
 async function initialize(){
  if(!currentUser)return;
+
  el("logoutBtn").classList.remove("hidden");
- el("welcomeText").textContent="Logged in: "+currentUser.email;
- el("adminTile").style.display=adminUser()?"block":"none";
+
+ el("welcomeText").textContent=
+  "Logged in: "+currentUser.email;
+
+ el("adminTile").style.display=
+  adminUser()?"block":"none";
+
  showPage("dashboardPage");
+
  await loadApartments();
  await loadAllAssets();
  await refreshUnreadCount();
+
  subscribeRealtime();
 }
 
+/* GPS */
+
 async function getGPS(){
- if(!navigator.geolocation)return msg("GPS is not supported by this browser.");
+ if(!navigator.geolocation){
+  return msg("GPS is not supported by this browser.");
+ }
+
  msg("Getting GPS location...");
+
  navigator.geolocation.getCurrentPosition(pos=>{
   el("aptLat").value=pos.coords.latitude;
   el("aptLng").value=pos.coords.longitude;
+
   msg("GPS location captured.");
- },err=>msg("GPS error: "+err.message),{enableHighAccuracy:true,timeout:20000});
+
+ },err=>{
+  msg("GPS error: "+err.message);
+ },{
+  enableHighAccuracy:true,
+  timeout:20000
+ });
 }
+
+/* APARTMENTS */
+
 async function saveApartment(){
  const name=el("aptName").value.trim();
- if(!name)return msg("Apartment name is required.");
+
+ if(!name){
+  return msg("Apartment name is required.");
+ }
+
  const record={
   name,
   apartment_number:el("aptNumber").value.trim(),
@@ -366,81 +615,158 @@ async function saveApartment(){
   longitude:el("aptLng").value||null,
   user_id:currentUser.id
  };
+
  const {error}=await db.from("apartments").insert(record);
+
  if(error)return msg("Save error: "+error.message);
+
  msg("Apartment saved successfully.");
- ["aptName","aptNumber","aptAddress","aptLocation","aptContact","aptTechnician","aptLat","aptLng"].forEach(id=>el(id).value="");
+
+ [
+  "aptName","aptNumber","aptAddress","aptLocation",
+  "aptContact","aptTechnician","aptLat","aptLng"
+ ].forEach(id=>el(id).value="");
+
  await loadApartments();
  await loadAllAssets();
 }
+
 async function loadApartments(){
- const {data,error}=await db.from("apartments").select("*").order("name",{ascending:true});
- if(error){msg("Apartment loading error: "+error.message);return}
+ const {data,error}=await db.from("apartments")
+  .select("*")
+  .order("name",{ascending:true});
+
+ if(error){
+  msg("Apartment loading error: "+error.message);
+  return;
+ }
+
  apartments=data||[];
  renderApartments();
 }
+
 function renderApartments(){
  const list=el("apartmentList");
  if(!list)return;
+
  const term=(el("aptSearch")?.value||"").toLowerCase();
+
  const filtered=apartments.filter(a=>
-  [a.name,a.apartment_number,a.address,a.location].join(" ").toLowerCase().includes(term)
+  [
+   a.name,a.apartment_number,a.address,a.location
+  ].join(" ").toLowerCase().includes(term)
  );
- if(!filtered.length){list.innerHTML='<p class="muted">No apartments found.</p>';return}
+
+ if(!filtered.length){
+  list.innerHTML='<p class="muted">No apartments found.</p>';
+  return;
+ }
+
  list.innerHTML=filtered.map(a=>`
   <div class="item">
    <div class="item-title">${safe(a.name)}</div>
-   <div class="muted">${safe(a.apartment_number||"")} ${safe(a.location||"")}</div>
+   <div class="muted">
+    ${safe(a.apartment_number||"")}
+    ${safe(a.location||"")}
+   </div>
    <div class="muted">${safe(a.address||"")}</div>
+
    <div class="row" style="margin-top:9px">
     <button class="small" onclick="selectApartment('${a.id}')">Open</button>
     <button class="small btn2" onclick="editApartment('${a.id}')">Edit</button>
     <button class="small danger" onclick="deleteApartment('${a.id}')">Delete</button>
    </div>
-  </div>`).join("");
+  </div>
+ `).join("");
 }
+
 function selectApartment(id){
- currentApartment=apartments.find(a=>String(a.id)===String(id));
+ currentApartment=apartments.find(
+  a=>String(a.id)===String(id)
+ );
+
  if(!currentApartment)return;
+
  el("detailName").textContent=currentApartment.name;
- el("detailInfo").innerHTML=
-  `${safe(currentApartment.apartment_number||"")}<br>${safe(currentApartment.address||"")}<br>${safe(currentApartment.location||"")}<br>Contact: ${safe(currentApartment.contact_number||"")}`;
+
+ el("detailInfo").innerHTML=`
+  ${safe(currentApartment.apartment_number||"")}<br>
+  ${safe(currentApartment.address||"")}<br>
+  ${safe(currentApartment.location||"")}<br>
+  Contact: ${safe(currentApartment.contact_number||"")}
+ `;
+
  showPage("apartmentDetailPage");
 }
+
 async function editApartment(id){
  const a=apartments.find(x=>String(x.id)===String(id));
+
  if(!a)return;
+
  const name=prompt("Apartment name:",a.name||"");
  if(name===null)return;
+
  const address=prompt("Address:",a.address||"");
  if(address===null)return;
- const {error}=await db.from("apartments").update({name:name.trim(),address}).eq("id",id);
+
+ const {error}=await db.from("apartments")
+  .update({name:name.trim(),address})
+  .eq("id",id);
+
  if(error)return msg(error.message);
+
  msg("Apartment updated.");
  await loadApartments();
 }
+
 async function deleteApartment(id){
  if(!confirm("Delete this apartment?"))return;
- const {error}=await db.from("apartments").delete().eq("id",id);
+
+ const {error}=await db.from("apartments")
+  .delete()
+  .eq("id",id);
+
  if(error)return msg(error.message);
+
  msg("Apartment deleted.");
  await loadApartments();
 }
+
 function openMap(){
  if(!currentApartment)return;
+
  const a=currentApartment;
  let url;
- if(a.latitude&&a.longitude)url=`https://www.google.com/maps?q=${a.latitude},${a.longitude}`;
- else url="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([a.name,a.address,a.location].filter(Boolean).join(" "));
+
+ if(a.latitude&&a.longitude){
+  url=`https://www.google.com/maps?q=${a.latitude},${a.longitude}`;
+ }else{
+  url="https://www.google.com/maps/search/?api=1&query="+
+   encodeURIComponent(
+    [a.name,a.address,a.location].filter(Boolean).join(" ")
+   );
+ }
+
  window.open(url,"_blank");
 }
 
+/* APARTMENT MODULES */
+
 function openModule(name){
  currentModule=name;
- el("moduleTitle").textContent=name+" - "+currentApartment.name;
+
+ el("moduleTitle").textContent=
+  name+" - "+currentApartment.name;
+
  const fileInput=el("assetFiles");
- const isPhotoOnly=["Manuals","Motors","Gallery","Camera"].includes(name);
+
+ const isPhotoOnly=[
+  "Manuals","Motors","Gallery","Camera"
+ ].includes(name);
+
  const isVideoOnly=name==="Videos";
+
  if(name==="Camera"){
   fileInput.accept="image/*";
   fileInput.capture="environment";
@@ -454,28 +780,54 @@ function openModule(name){
   fileInput.accept="image/*,video/*";
   fileInput.removeAttribute("capture");
  }
- el("moduleForm").classList.toggle("hidden",name==="Records");
+
+ el("moduleForm").classList.toggle(
+  "hidden",name==="Records"
+ );
+
  el("assetTitle").value="";
  el("assetDescription").value="";
  fileInput.value="";
+
  showPage("modulePage");
  loadModuleAssets();
 }
+
 async function saveAsset(){
  if(!currentApartment||!currentUser)return;
+
  const title=el("assetTitle").value.trim();
  const description=el("assetDescription").value.trim();
  const files=[...el("assetFiles").files];
- if(!title&&!description&&!files.length)return msg("Enter details or select a file.");
+
+ if(!title&&!description&&!files.length){
+  return msg("Enter details or select a file.");
+ }
+
  let urls=[];
+
  for(const file of files){
   const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
   const path=`${currentUser.id}/${Date.now()}_${clean}`;
-  const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{upsert:false});
-  if(uploadError)return msg("Upload error: "+uploadError.message);
+
+  const {error:uploadError}=await db.storage
+   .from(BUCKET)
+   .upload(path,file,{upsert:false});
+
+  if(uploadError){
+   return msg("Upload error: "+uploadError.message);
+  }
+
   const {data}=db.storage.from(BUCKET).getPublicUrl(path);
-  urls.push({url:data.publicUrl,name:file.name,type:file.type});
+
+  urls.push({
+   url:data.publicUrl,
+   name:file.name,
+   type:file.type
+  });
  }
+
  const record={
   apartment_name:currentApartment.name,
   category:currentModule,
@@ -485,139 +837,504 @@ async function saveAsset(){
   technician_email:currentUser.email,
   user_id:currentUser.id
  };
+
  const {error}=await db.from("apartment_assets").insert(record);
- if(error)return msg("Record save error: "+error.message);
+
+ if(error){
+  return msg("Record save error: "+error.message);
+ }
+
  msg("Saved successfully.");
+
  el("assetTitle").value="";
  el("assetDescription").value="";
  el("assetFiles").value="";
+
  await loadAllAssets();
  await loadModuleAssets();
 }
+
 async function loadAllAssets(){
- const {data,error}=await db.from("apartment_assets").select("*").order("created_at",{ascending:false});
- if(error){console.log(error.message);return}
+ const {data,error}=await db.from("apartment_assets")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  console.log(error.message);
+  return;
+ }
+
  allAssets=data||[];
 }
+
 function belongsToApartment(a){
- return currentApartment&&a.apartment_name===currentApartment.name;
+ return currentApartment&&
+  a.apartment_name===currentApartment.name;
 }
+
 async function loadModuleAssets(){
  await loadAllAssets();
- const rows=allAssets.filter(a=>belongsToApartment(a)&&
-  (currentModule==="Records"||a.category===currentModule||
-   (currentModule==="Records"&&["Breakdown","Service"].includes(a.category)))
+
+ const rows=allAssets.filter(a=>
+  belongsToApartment(a)&&
+  (
+   currentModule==="Records"||
+   a.category===currentModule||
+   (currentModule==="Records"&&
+    ["Breakdown","Service"].includes(a.category))
+  )
  );
+
  renderAssets(rows,"moduleAssets");
 }
+
 function assetHTML(a){
  let media="";
+
  let files=Array.isArray(a.media_urls)?a.media_urls:[];
+
  files.forEach(f=>{
   if(!f||!f.url)return;
+
   const url=safe(f.url);
+
   if((f.type||"").startsWith("image/")){
-   media+=`<a href="${url}" target="_blank"><img class="media" src="${url}" alt="Uploaded image"></a>`;
+   media+=`
+    <a href="${url}" target="_blank">
+     <img class="media" src="${url}" alt="Uploaded image">
+    </a>
+   `;
   }else if((f.type||"").startsWith("video/")){
-   media+=`<video class="media" controls src="${url}"></video>`;
+   media+=`
+    <video class="media" controls src="${url}"></video>
+   `;
   }else{
-   media+=`<p><a href="${url}" target="_blank">${safe(f.name||"Open file")}</a></p>`;
+   media+=`
+    <p><a href="${url}" target="_blank">
+     ${safe(f.name||"Open file")}
+    </a></p>
+   `;
   }
  });
- return `<div class="item">
-  <div class="item-title">${safe(a.title||a.category||"Record")}</div>
-  <span class="pill">${safe(a.category||"")}</span>
-  <p>${safe(a.description||"")}</p>
-  <div class="muted">${safe(a.apartment_name||"")} • ${safe(a.technician_email||"")}<br>${dateText(a.created_at)}</div>
-  ${media}
- </div>`;
+
+ return `
+  <div class="item">
+   <div class="item-title">
+    ${safe(a.title||a.category||"Record")}
+   </div>
+
+   <span class="pill">${safe(a.category||"")}</span>
+
+   <p>${safe(a.description||"")}</p>
+
+   <div class="muted">
+    ${safe(a.apartment_name||"")} •
+    ${safe(a.technician_email||"")}
+    <br>${dateText(a.created_at)}
+   </div>
+
+   ${media}
+  </div>
+ `;
 }
+
 function renderAssets(rows,target){
  const box=el(target);
  if(!box)return;
- box.innerHTML=rows.length?rows.map(assetHTML).join(""):'<p class="muted">No records found.</p>';
+
+ box.innerHTML=rows.length
+  ?rows.map(assetHTML).join("")
+  :'<p class="muted">No records found.</p>';
 }
+
 async function loadCategory(category){
  await loadAllAssets();
+
  el("categoryTitle").textContent=category;
+
  const rows=allAssets.filter(a=>a.category===category);
+
  renderAssets(rows,"categoryAssets");
 }
+
 async function loadGlobalRecords(){
  await loadAllAssets();
  renderGlobalRecords();
 }
+
 function renderGlobalRecords(){
  const box=el("globalRecordList");
  if(!box)return;
+
  const term=(el("recordSearch")?.value||"").toLowerCase();
+
  const rows=allAssets.filter(a=>
-  [a.title,a.description,a.category,a.apartment_name,a.technician_email].join(" ").toLowerCase().includes(term)
+  [
+   a.title,a.description,a.category,
+   a.apartment_name,a.technician_email
+  ].join(" ").toLowerCase().includes(term)
  );
+
  renderAssets(rows,"globalRecordList");
 }
 
-/* NOTIFICATIONS */
-async function loadUpdates(){
- const {data,error}=await db.from("admin_notifications")
-  .select("*").order("created_at",{ascending:false}).limit(500);
+/* ==================================
+   UPDATES PHOTOS - CAMERA / GALLERY
+================================== */
+
+function openUpdatesCamera(){
+ if(!currentUser)return msg("Please login first.");
+
+ el("updatesGalleryInput").value="";
+ el("updatesCameraInput").click();
+}
+
+function openUpdatesGallery(){
+ if(!currentUser)return msg("Please login first.");
+
+ el("updatesCameraInput").value="";
+ el("updatesGalleryInput").click();
+}
+
+function previewUpdatesPhoto(input){
+ const file=input.files&&input.files[0];
+
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  input.value="";
+  return msg("Please select an image file.");
+ }
+
+ if(file.size>15*1024*1024){
+  input.value="";
+  return msg("Photo size must be below 15 MB.");
+ }
+
+ selectedUpdatesPhoto=file;
+
+ if(updatesPhotoPreviewURL){
+  URL.revokeObjectURL(updatesPhotoPreviewURL);
+ }
+
+ updatesPhotoPreviewURL=URL.createObjectURL(file);
+
+ el("updatesPhotoPreview").innerHTML=`
+  <div class="photoPreview">
+   <h3>Photo Preview</h3>
+   <img src="${updatesPhotoPreviewURL}" alt="Selected photo">
+   <p class="muted">${safe(file.name)}</p>
+   <button class="small danger" onclick="removeUpdatesPhoto()">
+    Remove Photo
+   </button>
+  </div>
+ `;
+}
+
+function removeUpdatesPhoto(){
+ selectedUpdatesPhoto=null;
+
+ if(updatesPhotoPreviewURL){
+  URL.revokeObjectURL(updatesPhotoPreviewURL);
+  updatesPhotoPreviewURL=null;
+ }
+
+ el("updatesCameraInput").value="";
+ el("updatesGalleryInput").value="";
+ el("updatesPhotoPreview").innerHTML="";
+}
+
+async function saveUpdatesPhoto(){
+ if(!currentUser){
+  return msg("Please login first.");
+ }
+
+ if(!selectedUpdatesPhoto){
+  return msg("Please take or select a photo first.");
+ }
+
+ const btn=el("saveUpdatesPhotoBtn");
+
+ btn.disabled=true;
+ btn.textContent="Uploading...";
+
+ try{
+  const file=selectedUpdatesPhoto;
+
+  const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+  const path=
+   `${currentUser.id}/updates_${Date.now()}_${clean}`;
+
+  /* UPLOAD PHOTO TO SUPABASE STORAGE */
+
+  const {error:uploadError}=await db.storage
+   .from(BUCKET)
+   .upload(path,file,{
+    upsert:false,
+    contentType:file.type
+   });
+
+  if(uploadError){
+   throw new Error("Photo upload error: "+uploadError.message);
+  }
+
+  const {data}=db.storage
+   .from(BUCKET)
+   .getPublicUrl(path);
+
+  /* SAVE PHOTO DETAILS TO DATABASE */
+
+  const record={
+   apartment_name:"JSK ELEVATORS",
+   category:"Updates Photos",
+   title:el("updatesPhotoTitle").value.trim()||"Updates Photo",
+   description:"Photo shared in JSK Elevators Updates",
+   media_urls:[{
+    url:data.publicUrl,
+    name:file.name,
+    type:file.type
+   }],
+   technician_email:currentUser.email,
+   user_id:currentUser.id
+  };
+
+  const {error}=await db
+   .from("apartment_assets")
+   .insert(record);
+
+  if(error){
+   throw new Error("Database save error: "+error.message);
+  }
+
+  removeUpdatesPhoto();
+
+  el("updatesPhotoTitle").value="";
+
+  msg("Photo saved successfully!");
+
+  await loadUpdatesPhotos();
+  await loadAllAssets();
+
+ }catch(error){
+  msg(error.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent="💾 Save Photo";
+ }
+}
+
+/* LOAD SAVED UPDATES PHOTOS */
+
+async function loadUpdatesPhotos(){
+ if(!currentUser)return;
+
+ const box=el("updatesPhotosList");
+
+ box.innerHTML='<p class="muted">Loading photos...</p>';
+
+ const {data,error}=await db
+  .from("apartment_assets")
+  .select("*")
+  .eq("category","Updates Photos")
+  .order("created_at",{ascending:false});
+
  if(error){
-  el("notificationList").innerHTML=`<p class="muted">${safe(error.message)}</p>`;
+  box.innerHTML=`
+   <p class="muted">
+    Photo loading error: ${safe(error.message)}
+   </p>
+  `;
   return;
  }
- notificationRows=data||[];
- updateUnreadBadge(notificationRows);
- renderNotifications(notificationRows,"notificationList",true);
+
+ renderAssets(data||[],"updatesPhotosList");
 }
+
+/* NOTIFICATIONS */
+
+async function loadUpdates(){
+ if(!currentUser)return;
+
+ const {data,error}=await db.from("admin_notifications")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(500);
+
+ if(error){
+  el("notificationList").innerHTML=
+   `<p class="muted">${safe(error.message)}</p>`;
+ }else{
+  notificationRows=data||[];
+
+  updateUnreadBadge(notificationRows);
+
+  renderNotifications(
+   notificationRows,
+   "notificationList",
+   true
+  );
+ }
+
+ await loadUpdatesPhotos();
+}
+
+/* ADMIN DASHBOARD */
+
 async function loadAdmin(){
- if(!adminUser())return msg("Admin access only.");
+ if(!adminUser()){
+  return msg("Admin access only.");
+ }
+
  const [apt,assets,notes]=await Promise.all([
-  db.from("apartments").select("id",{count:"exact",head:true}),
-  db.from("apartment_assets").select("id",{count:"exact",head:true}),
-  db.from("admin_notifications").select("*").order("created_at",{ascending:false}).limit(100)
+  db.from("apartments")
+   .select("id",{count:"exact",head:true}),
+
+  db.from("apartment_assets")
+   .select("id",{count:"exact",head:true}),
+
+  db.from("admin_notifications")
+   .select("*")
+   .order("created_at",{ascending:false})
+   .limit(100)
  ]);
+
  el("adminStats").innerHTML=`
   <div class="grid">
-   <div class="tile"><span class="ico">🏢</span><strong>${apt.count??0}</strong><div class="muted">Apartments</div></div>
-   <div class="tile"><span class="ico">📋</span><strong>${assets.count??0}</strong><div class="muted">Records / Uploads</div></div>
-  </div>`;
+   <div class="tile">
+    <span class="ico">🏢</span>
+    <strong>${apt.count??0}</strong>
+    <div class="muted">Apartments</div>
+   </div>
+
+   <div class="tile">
+    <span class="ico">📋</span>
+    <strong>${assets.count??0}</strong>
+    <div class="muted">Records / Uploads</div>
+   </div>
+  </div>
+ `;
+
  if(notes.error){
-  el("adminNotifications").innerHTML=`<p class="muted">${safe(notes.error.message)}</p>`;
- }else renderNotifications(notes.data||[],"adminNotifications",false);
+  el("adminNotifications").innerHTML=
+   `<p class="muted">${safe(notes.error.message)}</p>`;
+ }else{
+  renderNotifications(
+   notes.data||[],
+   "adminNotifications",
+   false
+  );
+ }
 }
+
 function renderNotifications(rows,target,allowRead){
  const box=el(target);
  if(!box)return;
- if(!rows.length){box.innerHTML='<p class="muted">No notifications yet.</p>';return}
+
+ if(!rows.length){
+  box.innerHTML='<p class="muted">No notifications yet.</p>';
+  return;
+ }
+
  box.innerHTML=rows.map(n=>{
   const read=isRead(n);
-  return `<div class="item ${read?"":"unreadItem"}">
-   <div class="topline">
-    <div class="item-title">${safe(n.summary||n.event_type||"App Update")}</div>
-    ${read?'<span class="readStatus">✓ Read</span>':'<span class="pill">New</span>'}
+
+  return `
+   <div class="item ${read?"":"unreadItem"}">
+    <div class="topline">
+     <div class="item-title">
+      ${safe(n.summary||n.event_type||"App Update")}
+     </div>
+
+     ${
+      read
+       ?'<span class="readStatus">✓ Read</span>'
+       :'<span class="pill">New</span>'
+     }
+    </div>
+
+    <p>${safe(n.details||"New activity in JSK Elevators")}</p>
+
+    <div class="muted">
+     ${safe(n.actor_email||"")}
+     ${safe(n.apartment_name||"")}
+     <br>${dateText(n.created_at)}
+    </div>
+
+    ${
+     allowRead&&!read
+      ?`<button class="small success" style="margin-top:10px"
+         onclick="markAsRead('${safe(n.id)}')">
+         ✓ Mark as Read
+        </button>`
+      :""
+    }
    </div>
-   <p>${safe(n.details||"New activity in JSK Elevators")}</p>
-   <div class="muted">${safe(n.actor_email||"")} ${safe(n.apartment_name||"")}<br>${dateText(n.created_at)}</div>
-   ${allowRead&&!read?`<button class="small success" style="margin-top:10px" onclick="markAsRead('${safe(n.id)}')">✓ Mark as Read</button>`:""}
-  </div>`;
+  `;
  }).join("");
 }
+
+/* REALTIME */
+
 function subscribeRealtime(){
- if(realtimeChannel)db.removeChannel(realtimeChannel);
+ if(realtimeChannel){
+  db.removeChannel(realtimeChannel);
+ }
+
  realtimeChannel=db.channel("jsk-app-updates")
- .on("postgres_changes",{event:"*",schema:"public",table:"apartments"},async()=>{
-  await loadApartments();await loadUpdates();
- })
- .on("postgres_changes",{event:"*",schema:"public",table:"apartment_assets"},async()=>{
-  await loadAllAssets();await loadUpdates();
- })
- .on("postgres_changes",{event:"*",schema:"public",table:"admin_notifications"},async()=>{
-  await loadUpdates();
-  await refreshUnreadCount();
-  if(adminUser())await loadAdmin();
- })
+
+ .on(
+  "postgres_changes",
+  {
+   event:"*",
+   schema:"public",
+   table:"apartments"
+  },
+  async()=>{
+   await loadApartments();
+   await loadUpdates();
+  }
+ )
+
+ .on(
+  "postgres_changes",
+  {
+   event:"*",
+   schema:"public",
+   table:"apartment_assets"
+  },
+  async()=>{
+   await loadAllAssets();
+
+   if(!el("updatesPage").classList.contains("hidden")){
+    await loadUpdatesPhotos();
+   }
+
+   await loadUpdates();
+  }
+ )
+
+ .on(
+  "postgres_changes",
+  {
+   event:"*",
+   schema:"public",
+   table:"admin_notifications"
+  },
+  async()=>{
+   await loadUpdates();
+   await refreshUnreadCount();
+
+   if(adminUser()){
+    await loadAdmin();
+   }
+  }
+ )
+
  .subscribe();
 }
+
+/* AUTH SESSION */
 
 db.auth.onAuthStateChange((_event,session)=>{
  if(session?.user){
@@ -628,13 +1345,18 @@ db.auth.onAuthStateChange((_event,session)=>{
   showPage("loginPage");
  }
 });
+
 (async()=>{
  const {data}=await db.auth.getSession();
+
  if(data.session){
   currentUser=data.session.user;
   await initialize();
- }else showPage("loginPage");
+ }else{
+  showPage("loginPage");
+ }
 })();
 </script>
+
 </body>
 </html>
